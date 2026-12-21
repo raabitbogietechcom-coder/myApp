@@ -289,3 +289,57 @@
   outline: 2px solid var(--color-primary, #16a34a);
   outline-offset: 3px;
 }
+
+/* =============================================================================
+   Step 3 component styles — overlays, motion layer, toasts
+   ========================================================================== */
+@layer components {
+  /* Background scroll lock while cart drawer / modal / menu is open.
+     Applied by lockScroll() in animations.js (class survives Lenis). */
+  .is-scroll-locked {
+    overflow: hidden;
+  }
+
+  /* SplitType line masks (animations.js) — words slide up from below. */
+  .split-line {
+    overflow: hidden;
+    padding-bottom: 0.1em;
+    margin-bottom: -0.1em;
+  }
+
+  .split-word {
+    display: inline-block;
+    will-change: transform;
+  }
+
+  /* Notyf toast polish — match theme radius/elevation/type. */
+  .notyf__toast {
+    border-radius: var(--radius-md, 0.625rem);
+    box-shadow: var(--shadow-lift, 0 16px 40px rgb(15 23 42 / 0.1));
+    font-family: var(--font-sans);
+    overflow: hidden;
+  }
+
+  .notyf__message {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  /* Tom Select — inherit theme typography inside the control. */
+  .ts-control-supermart,
+  .ts-dropdown-supermart {
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    border-color: var(--wp--preset--color--border, #e2e8f0);
+    border-radius: var(--radius-md, 0.625rem);
+  }
+
+  .ts-control-supermart:focus {
+    border-color: var(--wp--preset--color--primary, #16a34a);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--wp--preset--color--primary, #16a34a) 18%, transparent);
+  }
+
+  .ts-dropdown-supermart .ts-option-supermart.active {
+    background-color: var(--wp--preset--color--primary, #16a34a);
+  }
+}
