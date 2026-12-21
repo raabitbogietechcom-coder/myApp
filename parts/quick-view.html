@@ -1,0 +1,166 @@
+<!--
+  Supermart Premium — parts/quick-view.html
+  ============================================================================
+  AJAX product quick-view modal, rendered with the header on every template.
+  Triggered from any markup by `data-quick-view="{productId}"`.
+
+  Data flow (Step 3)
+    GET /wp-json/wc/store/v1/products/{id}   →  $store.quickView.product
+    POST /wp-json/wc/store/v1/cart/add-item  →  $store.cart.add(id, qty)
+
+  Accessibility
+    • role="dialog" + aria-modal, labelled by the product title
+    • `x-trap` traps Tab inside the panel while open
+    • Escape closes it (handled globally: cart → quick view → menu)
+    • Loading/error states are announced through a polite live region
+    • The Add-to-cart button is disabled while the Store API request runs
+
+  `short_description` is rendered with `x-html`: it is WooCommerce's own
+  ksess-filtered post content served by the Store API, exactly what the
+  single-product template would print server-side.
+-->
+
+<!-- wp:html -->
+<div
+	id="supermart-quick-view"
+	class="quick-view"
+	x-data="{ qty: 1 }"
+	x-init="$watch('$store.quickView.product', (product) => (qty = product?.quantityMinimum || 1))"
+	x-show="$store.quickView.open"
+	x-cloak
+	role="dialog"
+	aria-modal="true"
+	aria-labelledby="supermart-qv-title"
+	@keydown.escape.window="$store.quickView.open && $store.quickView.close()"
+>
+	<div
+		class="overlay__backdrop"
+		x-show="$store.quickView.open"
+		x-transition.opacity.duration.200ms
+		@click="$store.quickView.close()"
+		aria-hidden="true"
+	></div>
+
+	<div
+		class="quick-view__panel"
+		x-show="$store.quickView.open"
+		x-trap="$store.quickView.open"
+		x-transition:enter="transition duration-250 ease-out"
+		x-transition:enter-start="opacity-0 scale-95"
+		x-transition:enter-end="opacity-100 scale-100"
+		x-transition:leave="transition duration-150 ease-in"
+		x-transition:leave-start="opacity-100 scale-100"
+		x-transition:leave-end="opacity-0 scale-95"
+		:aria-busy="$store.quickView.loading ? 'true' : 'false'"
+	>
+		<button type="button" class="overlay__close quick-view__close" @click="$store.quickView.close()" aria-label="Close quick view">
+			<i data-lucide="x"></i>
+		</button>
+
+		<!-- Live region for loading / error announcements -->
+		<p class="sr-only" role="status" aria-live="polite">
+			<span x-show="$store.quickView.loading">Loading product details…</span>
+			<span x-show="$store.quickView.hasError()" x-text="$store.quickView.error"></span>
+		</p>
+
+		<!-- Loading -->
+		<div class="quick-view__state quick-view__spinner" x-show="$store.quickView.loading">
+			<i data-lucide="loader-circle"></i>
+			<span class="text-sm font-medium">Loading product…</span>
+		</div>
+
+		<!-- Error -->
+		<div class="quick-view__state" x-show="$store.quickView.hasError()">
+			<i data-lucide="info" class="h-7 w-7 text-danger"></i>
+			<p class="font-semibold text-ink">This product could not be loaded</p>
+			<p class="text-sm" x-text="$store.quickView.error"></p>
+			<button type="button" class="btn btn--ghost btn--sm" @click="$store.quickView.close()">Close</button>
+		</div>
+
+		<!-- Product -->
+		<div
+			class="quick-view__grid"
+			x-show="$store.quickView.hasProduct()"
+			x-transition.opacity.duration.200ms
+		>
+			<div class="quick-view__media">
+				<img
+					:src="$store.quickView.product?.images?.[0]?.src"
+					:alt="$store.quickView.product?.images?.[0]?.alt || $store.quickView.product?.name || ''"
+					width="600"
+					height="600"
+					loading="lazy"
+				/>
+			</div>
+
+			<div class="quick-view__body">
+				<p class="quick-view__eyebrow" x-show="$store.quickView.product?.categories?.length > 0">
+					<span x-text="$store.quickView.product?.categories?.[0]?.name"></span>
+				</p>
+
+				<h2 class="quick-view__title" id="supermart-qv-title" x-text="$store.quickView.product?.name"></h2>
+
+				<div class="flex flex-wrap items-center gap-3">
+					<p class="stars" x-show="$store.quickView.product?.reviewCount > 0">
+						<i data-lucide="star"></i>
+						<i data-lucide="star"></i>
+						<i data-lucide="star"></i>
+						<i data-lucide="star"></i>
+						<i data-lucide="star"></i>
+						<span class="stars__label">
+							<span x-text="$store.quickView.product?.averageRating"></span>
+							<span>(<span x-text="$store.quickView.product?.reviewCount"></span> reviews)</span>
+						</span>
+					</p>
+
+					<span class="badge-stock" x-show="$store.quickView.product?.inStock">
+						<i data-lucide="check" class="h-4 w-4"></i>
+						<span>In stock</span>
+					</span>
+					<span class="badge-stock badge-stock--out" x-show="$store.quickView.product && !$store.quickView.product.inStock">
+						<span>Out of stock</span>
+					</span>
+				</div>
+
+				<div class="price-row">
+					<span class="price-row__current" x-text="$store.quickView.price()"></span>
+					<span class="price-row__regular" x-show="$store.quickView.onSale()" x-text="$store.quickView.regularPrice()"></span>
+					<span class="badge-sale" x-show="$store.quickView.onSale()">Sale</span>
+				</div>
+
+				<div class="quick-view__desc" x-show="$store.quickView.product?.shortDescription">
+					<p x-html="$store.quickView.product?.shortDescription"></p>
+				</div>
+
+				<div class="mt-2 flex flex-wrap items-center gap-3">
+					<div class="qty-stepper">
+						<button type="button" @click="qty = Math.max(1, qty - 1)" :disabled="qty <= 1" aria-label="Decrease quantity">
+							<i data-lucide="minus"></i>
+						</button>
+						<span class="qty-stepper__value" x-text="qty" aria-live="polite"></span>
+						<button type="button" @click="qty = qty + 1" aria-label="Increase quantity">
+							<i data-lucide="plus"></i>
+						</button>
+					</div>
+
+					<button
+						type="button"
+						class="btn btn--primary grow"
+						@click="$store.quickView.close(); $store.cart.add($store.quickView.product?.id, qty)"
+						:disabled="$store.cart.loading || !$store.quickView.product?.purchasable || !$store.quickView.product?.inStock"
+					>
+						<i data-lucide="loader-circle" class="animate-spin" x-show="$store.cart.loading"></i>
+						<i data-lucide="shopping-cart" x-show="!$store.cart.loading"></i>
+						<span x-show="!$store.cart.loading" x-text="$store.quickView.product?.addToCartText || 'Add to cart'"></span>
+						<span x-show="$store.cart.loading">Adding…</span>
+					</button>
+				</div>
+
+				<a class="mt-1 text-sm font-semibold text-primary-dark no-underline hover:underline" :href="$store.quickView.product?.permalink || '#'">
+					View full details
+				</a>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- /wp:html -->

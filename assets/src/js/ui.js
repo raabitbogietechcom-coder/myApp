@@ -96,8 +96,12 @@ const ICONS = {
 
 /**
  * Replace every `<i data-lucide>` placeholder with its inline SVG.
- * Safe to call once after boot; icon markup must exist in the initial DOM
- * (use `x-show`, not `x-if`, for icons inside Alpine overlays).
+ *
+ * Re-runnable: Lucide copies the `data-lucide` attribute onto the SVG it
+ * generates, which would make a second pass rewrite every icon in the
+ * document. Stripping the attribute afterwards leaves only genuine
+ * placeholders, so later calls (after Alpine clones an `x-for` template, for
+ * example) cost one query instead of a full re-render.
  */
 export function renderIcons() {
   createIcons({
@@ -106,6 +110,10 @@ export function renderIcons() {
       'stroke-width': 1.75,
       'aria-hidden': 'true',
     },
+  });
+
+  document.querySelectorAll('svg[data-lucide]').forEach((svg) => {
+    svg.removeAttribute('data-lucide');
   });
 }
 
@@ -216,8 +224,21 @@ export function initMagnetic(scope = document) {
 /* -------------------------------------------------------------------------- */
 
 /** Boot all UI primitives (called once from app.js). */
+/**
+ * Keep the footer copyright year current without touching the markup.
+ * Every `[data-current-year]` element is filled with the visitor's year.
+ */
+export function initCopyrightYear() {
+  const year = String(new Date().getFullYear());
+
+  document.querySelectorAll('[data-current-year]').forEach((node) => {
+    node.textContent = year;
+  });
+}
+
 export function initUi() {
   renderIcons();
   initTomSelects();
   initMagnetic();
+  initCopyrightYear();
 }

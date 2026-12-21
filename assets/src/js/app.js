@@ -3,9 +3,11 @@
  * -----------------------------------------------------------------------------
  * Boot order:
  *   1. Alpine.js  — stores, focus trapping, cart/quick-view state.
- *   2. UI         — Lucide icons, Notyf toasts, Tom Select, magnetic buttons.
- *   3. Sliders    — Swiper carousels + GLightbox galleries.
- *   4. Animations — Lenis smooth scroll, GSAP/ScrollTrigger, SplitType
+ *   2. UI         — Lucide icons, Notyf toasts, Tom Select, magnetic buttons,
+ *                   dynamic footer year.
+ *   3. Header     — sticky elevation + auto-hide state attributes.
+ *   4. Sliders    — Swiper carousels + GLightbox galleries.
+ *   5. Animations — Lenis smooth scroll, GSAP/ScrollTrigger, SplitType
  *                   (no-ops under prefers-reduced-motion).
  *
  * The compiled bundle is enqueued as a deferred ES module by
@@ -15,6 +17,7 @@
 
 import '../css/app.css';
 import { bootAlpine } from './alpine.js';
+import { initHeader } from './header.js';
 import { initAnimations } from './animations.js';
 import { initSliders } from './sliders.js';
 import { initUi } from './ui.js';
@@ -22,6 +25,7 @@ import { initUi } from './ui.js';
 function boot() {
   bootAlpine();
   initUi();
+  initHeader();
   initSliders();
   initAnimations();
 }

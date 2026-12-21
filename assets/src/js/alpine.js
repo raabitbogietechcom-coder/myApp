@@ -20,7 +20,7 @@
 import Alpine from 'alpinejs';
 import focus from '@alpinejs/focus';
 import * as api from './store-api.js';
-import { notify } from './ui.js';
+import { notify, renderIcons } from './ui.js';
 import { lockScroll, unlockScroll } from './animations.js';
 
 /**
@@ -34,6 +34,19 @@ export function bootAlpine() {
 
   Alpine.store('cart', createCartStore(settings));
   Alpine.store('quickView', createQuickViewStore(settings));
+  /**
+   * Read-only endpoint/context object so markup never reaches into the
+   * `window.SupermartSettings` global directly (safer + testable).
+   */
+  Alpine.store('config', {
+    wcActive: Boolean(settings.wcActive),
+    homeUrl: settings.homeUrl || '/',
+    cartUrl: settings.cartUrl || '/cart/',
+    checkoutUrl: settings.checkoutUrl || '/checkout/',
+    storeApiUrl: settings.storeApiUrl || '',
+    freeShippingThreshold: Number(settings.freeShippingThreshold || 0),
+  });
+
   Alpine.store('menu', {
     open: false,
     toggle() {
@@ -126,6 +139,13 @@ function createCartStore(settings) {
       } else if (this.progress() < 100) {
         this._unlockedNotified = false;
       }
+
+      /*
+       * Cart lines are cloned from an `x-for` <template>, which Lucide's
+       * document scan cannot reach at boot. Re-render once Alpine has flushed
+       * the new nodes so cloned rows get their icons.
+       */
+      window.setTimeout(() => renderIcons(), 0);
     },
 
     /** @returns {{code: string, minorUnit: number, symbol: string}} */
@@ -299,6 +319,37 @@ function createQuickViewStore(settings) {
     close() {
       this.open = false;
     },
+
+    /**
+     * Whether the error panel should render.
+     *
+     * Both flags are read unconditionally on purpose: inside an Alpine effect
+     * `a && b` short-circuits, so an expression like
+     * `!loading && error` never registers a dependency on `error`
+     * while loading is true and the panel can stay stale.
+     *
+     * @returns {boolean}
+     */
+    hasError() {
+      const failed = Boolean(this.error);
+      const busy = Boolean(this.loading);
+
+      return failed && !busy;
+    },
+
+    /**
+     * Whether the product panel should render (same dependency reasoning).
+     *
+     * @returns {boolean}
+     */
+    hasProduct() {
+      const product = this.product;
+      const failed = Boolean(this.error);
+      const busy = Boolean(this.loading);
+
+      return Boolean(product) && !failed && !busy;
+    },
+
 
     /** @returns {boolean} True when a sale price is active. */
     onSale() {

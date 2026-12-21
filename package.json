@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Supermart Premium — a modern, lightweight WooCommerce Full Site Editing block theme.",
+  "description": "Supermart Premium \u2014 a modern, lightweight WooCommerce Full Site Editing block theme.",
   "engines": {
     "node": ">=20.19.0"
   },
@@ -13,7 +13,9 @@
     "watch": "vite build --watch",
     "lint:php": "node scripts/lint-php.mjs",
     "check:theme": "node scripts/check-theme-contract.mjs",
-    "smoke": "node scripts/smoke-test.mjs"
+    "smoke": "node scripts/smoke-test.mjs",
+    "check:markup": "node scripts/check-markup.mjs",
+    "verify": "npm run lint:php && npm run check:theme && npm run check:markup && npm run smoke"
   },
   "dependencies": {
     "@alpinejs/focus": "^3.17.6",
