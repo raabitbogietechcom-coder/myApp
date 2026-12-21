@@ -225,6 +225,21 @@ export function initMagnetic(scope = document) {
 
 /** Boot all UI primitives (called once from app.js). */
 /**
+ * Let the skip link actually move focus.
+ *
+ * A bare fragment link only moves the *sequential focus navigation point*;
+ * without `tabindex="-1"` the next Tab press can jump back into the header.
+ * Templates cannot set tabindex on a core group block, so it is added here.
+ */
+export function initSkipTarget() {
+  const main = document.getElementById('supermart-main');
+
+  if (main && !main.hasAttribute('tabindex')) {
+    main.setAttribute('tabindex', '-1');
+  }
+}
+
+/**
  * Keep the footer copyright year current without touching the markup.
  * Every `[data-current-year]` element is filled with the visitor's year.
  */
@@ -240,5 +255,6 @@ export function initUi() {
   renderIcons();
   initTomSelects();
   initMagnetic();
+  initSkipTarget();
   initCopyrightYear();
 }

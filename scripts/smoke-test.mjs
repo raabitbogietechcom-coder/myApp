@@ -199,7 +199,7 @@ const THEME_BODY = [
   readPart('header'),
   readPart('cart-drawer'),
   readPart('quick-view'),
-  `<main>${readPattern('faq')}</main>`,
+  `<main id="supermart-main">${readPattern('faq')}</main>`,
   readPart('footer'),
 ].join('\n');
 
@@ -224,6 +224,12 @@ async function runMarkupSuite() {
   assert('quick-view part renders', Boolean(quickView));
   assert('footer part renders with 4 inline-SVG socials', $$('.footer-social a svg').length === 4);
   assert('no x-cloak left after Alpine boot', $$('[x-cloak]').length === 0);
+
+  /* Skip link (Step 5 templates anchor <main> with id="supermart-main") ----- */
+  const skipLink = $('.skip-link');
+  assert('skip link is the first focusable element', skipLink === window.document.body.querySelector('a, button'));
+  assert('skip link points at the main landmark', skipLink?.getAttribute('href') === '#supermart-main');
+  assert('skip target is programmatically focusable', $('#supermart-main')?.getAttribute('tabindex') === '-1');
 
   /* Icons ---------------------------------------------------------------- */
   const renderedIcons = $$('svg.lucide').length;

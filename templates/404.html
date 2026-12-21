@@ -1,0 +1,65 @@
+<!--
+  Supermart Premium — templates/404.html
+  ============================================================================
+  Not-found page: recovery paths instead of a dead end — search, shop button
+  and the best-selling products.
+-->
+
+<!-- wp:template-part {"slug":"header"} /-->
+
+<!-- wp:group {"tagName":"main","anchor":"supermart-main","className":"site-main container-site","layout":{"type":"default"},"style":{"spacing":{"padding":{"top":"clamp(2.5rem, 6vw, 4.5rem)","bottom":"clamp(2.5rem, 6vw, 4.5rem)"}}}} -->
+<main id="supermart-main" class="wp-block-group site-main container-site">
+
+	<!-- wp:group {"className":"mx-auto max-w-2xl text-center","layout":{"type":"flex","orientation":"vertical","justifyContent":"center"},"style":{"spacing":{"blockGap":"1rem"}}} -->
+	<div class="wp-block-group mx-auto max-w-2xl text-center">
+
+		<!-- wp:html -->
+		<p class="eyebrow m-0 justify-center">
+			<i data-lucide="info"></i>
+			<span>Error 404</span>
+		</p>
+		<!-- /wp:html -->
+
+		<!-- wp:heading {"level":1,"className":"text-4xl lg:text-5xl font-heading font-extrabold text-ink m-0"} -->
+		<h1 class="wp-block-heading text-4xl lg:text-5xl font-heading font-extrabold text-ink m-0">We could not find that page</h1>
+		<!-- /wp:heading -->
+
+		<!-- wp:paragraph {"className":"text-body m-0"} -->
+		<p class="text-body m-0">The link may be out of date. Search the shop, or start again from the shelves below.</p>
+		<!-- /wp:paragraph -->
+
+		<!-- wp:search {"label":"Search products","showLabel":false,"placeholder":"Search products…","width":100,"widthUnit":"%","buttonText":"Search","buttonPosition":"button-inside","buttonUseIcon":true,"className":"mx-auto max-w-md"} /-->
+
+		<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->
+		<div class="wp-block-buttons">
+			<!-- wp:button {"className":"btn btn--primary"} -->
+			<div class="wp-block-button btn btn--primary"><a class="wp-block-button__link wp-element-button" href="/shop/">Shop all products</a></div>
+			<!-- /wp:button -->
+
+			<!-- wp:button {"className":"btn btn--ghost"} -->
+			<div class="wp-block-button btn btn--ghost"><a class="wp-block-button__link wp-element-button" href="/">Back to home</a></div>
+			<!-- /wp:button -->
+		</div>
+		<!-- /wp:buttons -->
+
+	</div>
+	<!-- /wp:group -->
+
+	<!-- wp:group {"className":"supermart-products section","layout":{"type":"default"},"style":{"spacing":{"blockGap":"1.5rem"}}} -->
+	<div class="wp-block-group supermart-products section">
+
+		<!-- wp:heading {"level":2,"className":"text-2xl font-heading font-bold text-ink m-0"} -->
+		<h2 class="wp-block-heading text-2xl font-heading font-bold text-ink m-0">Popular right now</h2>
+		<!-- /wp:heading -->
+
+		<!-- wp:shortcode -->
+		[products limit="4" columns="4" orderby="popularity"]
+		<!-- /wp:shortcode -->
+
+	</div>
+	<!-- /wp:group -->
+
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer"} /-->

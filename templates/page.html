@@ -1,0 +1,23 @@
+<!--
+  Supermart Premium — templates/page.html
+  ============================================================================
+  Default template for static pages (about, contact, policies). The Cart and
+  Checkout pages are claimed by their own templates first, so this one only
+  handles ordinary content pages.
+-->
+
+<!-- wp:template-part {"slug":"header"} /-->
+
+<!-- wp:group {"tagName":"main","anchor":"supermart-main","className":"site-main container-site","layout":{"type":"default"},"style":{"spacing":{"padding":{"top":"clamp(2rem, 5vw, 3.5rem)","bottom":"clamp(3rem, 7vw, 5rem)"}}}} -->
+<main id="supermart-main" class="wp-block-group site-main container-site">
+
+	<!-- wp:post-title {"level":1,"className":"text-3xl lg:text-4xl font-heading font-extrabold text-ink mb-6"} /-->
+
+	<!-- wp:post-featured-image {"aspectRatio":"21/9","className":"mb-8 overflow-hidden rounded-xl"} /-->
+
+	<!-- wp:post-content {"layout":{"type":"constrained"}} /-->
+
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer"} /-->

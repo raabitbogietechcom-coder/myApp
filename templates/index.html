@@ -1,19 +1,88 @@
 <!--
-  Supermart Premium — templates/index.html (REQUIRED fallback template)
-  ---------------------------------------------------------------------------
-  Step 1 placeholder: proves the Vite/Tailwind pipeline end-to-end and makes
-  the folder a structurally valid block theme. Step 5 replaces this with the
-  production post/archive index template (query loop + patterns).
+  Supermart Premium — templates/index.html
+  ============================================================================
+  REQUIRED fallback template (blog home, date/category archives, search).
+
+  `<main>` carries the `supermart-main` anchor: the skip link rendered at the
+  top of parts/header.html targets it on every template.
 -->
 
-<!-- wp:group {"tagName":"main","layout":{"type":"constrained"}} -->
-<main class="wp-block-group">
-	<!-- wp:heading {"level":1,"className":"text-4xl font-heading text-ink"} -->
-	<h1 class="wp-block-heading text-4xl font-heading text-ink">Supermart Premium</h1>
-	<!-- /wp:heading -->
+<!-- wp:template-part {"slug":"header"} /-->
 
-	<!-- wp:paragraph {"className":"container-site text-body"} -->
-	<p class="wp-block-paragraph container-site text-body">Full Site Editing block theme — scaffold created in Step 1, styled in Steps 2–5.</p>
-	<!-- /wp:paragraph -->
+<!-- wp:group {"tagName":"main","anchor":"supermart-main","className":"site-main container-wide","layout":{"type":"default"},"style":{"spacing":{"padding":{"top":"clamp(2rem, 5vw, 3.5rem)","bottom":"clamp(3rem, 7vw, 5rem)"}}}} -->
+<main id="supermart-main" class="wp-block-group site-main container-wide">
+
+	<!-- wp:group {"className":"mb-10","layout":{"type":"default"},"style":{"spacing":{"blockGap":"0.5rem"}}} -->
+	<div class="wp-block-group mb-10">
+
+		<!-- wp:paragraph {"className":"eyebrow m-0"} -->
+		<p class="eyebrow m-0">Journal</p>
+		<!-- /wp:paragraph -->
+
+		<!-- wp:query-title {"type":"archive","showPrefix":false,"className":"text-3xl lg:text-4xl font-heading font-extrabold text-ink m-0"} /-->
+
+		<!-- wp:term-description {"className":"text-body max-w-2xl m-0"} /-->
+
+	</div>
+	<!-- /wp:group -->
+
+	<!-- wp:query {"queryId":1,"query":{"perPage":9,"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date","author":"","search":"","exclude":[],"sticky":"","inherit":true},"layout":{"type":"default"}} -->
+	<div class="wp-block-query">
+
+		<!-- wp:post-template {"className":"gap-6","layout":{"type":"grid","columnCount":3}} -->
+			<!-- wp:group {"className":"card card--hover p-5","layout":{"type":"default"},"style":{"spacing":{"blockGap":"0.75rem"}}} -->
+			<div class="wp-block-group card card--hover p-5">
+
+				<!-- wp:post-featured-image {"isLink":true,"aspectRatio":"3/2","className":"overflow-hidden rounded-md"} /-->
+
+				<!-- wp:post-terms {"term":"category","className":"text-xs font-bold uppercase tracking-wide text-primary-dark"} /-->
+
+				<!-- wp:post-title {"level":2,"isLink":true,"className":"text-xl font-heading font-bold text-ink leading-snug"} /-->
+
+				<!-- wp:post-excerpt {"excerptLength":24,"className":"text-sm text-body"} /-->
+
+				<!-- wp:post-date {"className":"text-xs text-muted"} /-->
+
+			</div>
+			<!-- /wp:group -->
+		<!-- /wp:post-template -->
+
+		<!-- wp:query-no-results -->
+			<!-- wp:group {"className":"card p-8 text-center","layout":{"type":"flex","orientation":"vertical","justifyContent":"center"},"style":{"spacing":{"blockGap":"0.75rem"}}} -->
+			<div class="wp-block-group card p-8 text-center">
+
+				<!-- wp:heading {"level":2,"className":"text-2xl font-heading font-bold text-ink m-0"} -->
+				<h2 class="wp-block-heading text-2xl font-heading font-bold text-ink m-0">Nothing here yet</h2>
+				<!-- /wp:heading -->
+
+				<!-- wp:paragraph {"className":"text-body m-0"} -->
+				<p class="text-body m-0">Try a different search, or head straight to the shop.</p>
+				<!-- /wp:paragraph -->
+
+				<!-- wp:search {"label":"Search","showLabel":false,"placeholder":"Search…","width":100,"widthUnit":"%","buttonText":"Search","buttonPosition":"button-inside","buttonUseIcon":true,"className":"max-w-md"} /-->
+
+				<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->
+				<div class="wp-block-buttons">
+					<!-- wp:button {"className":"btn btn--primary"} -->
+					<div class="wp-block-button btn btn--primary"><a class="wp-block-button__link wp-element-button" href="/shop/">Shop all products</a></div>
+					<!-- /wp:button -->
+				</div>
+				<!-- /wp:buttons -->
+
+			</div>
+			<!-- /wp:group -->
+		<!-- /wp:query-no-results -->
+
+		<!-- wp:query-pagination {"className":"mt-10","layout":{"type":"flex","justifyContent":"center"}} -->
+			<!-- wp:query-pagination-previous {"label":"Previous"} /-->
+			<!-- wp:query-pagination-numbers /-->
+			<!-- wp:query-pagination-next {"label":"Next"} /-->
+		<!-- /wp:query-pagination -->
+
+	</div>
+	<!-- /wp:query -->
+
 </main>
 <!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer"} /-->

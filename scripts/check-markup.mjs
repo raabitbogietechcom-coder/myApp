@@ -16,6 +16,10 @@
  *     that are not registered with `Alpine.data()`.
  *  7. Pattern header metadata (Title/Slug/Categories) and unknown categories.
  *  8. Forbidden legacy front-end dependencies (jQuery, wc-cart-fragments).
+ *  9. Template composition: required templates exist, each renders the header
+ *     and footer parts, every `<main>` carries the `supermart-main` skip
+ *     target, no template re-declares the overlay parts that the header
+ *     already nests, and every `wp:pattern` slug resolves.
  *
  * Usage: node scripts/check-markup.mjs
  */
@@ -46,8 +50,18 @@ const patternFiles = existsSync(join(ROOT, 'patterns'))
       .map((name) => `patterns/${name}`)
   : [];
 
+const templateFiles = existsSync(join(ROOT, 'templates'))
+  ? readdirSync(join(ROOT, 'templates'))
+      .filter((name) => name.endsWith('.html'))
+      .map((name) => `templates/${name}`)
+  : [];
+
 if (partFiles.length === 0) {
   fail('parts/', 'no template parts found');
+}
+
+if (templateFiles.length === 0) {
+  fail('templates/', 'no block templates found');
 }
 
 /** Strip PHP so block-comment scanning sees pure markup. */
@@ -118,6 +132,7 @@ function scanTags(markup, tagName) {
 const documents = [
   ...partFiles.map((file) => ({ file, raw: read(file), php: false })),
   ...patternFiles.map((file) => ({ file, raw: read(file), php: true })),
+  ...templateFiles.map((file) => ({ file, raw: read(file), php: false })),
 ].map((doc) => ({
   ...doc,
   // Block scanning ignores PHP and HTML comments.
@@ -430,6 +445,106 @@ for (const { file, markup } of documents) {
 pass('no jQuery / wc-cart-fragments / document.write in parts or patterns');
 
 /* -------------------------------------------------------------------------- */
+/* 9. Template composition                                                    */
+/* -------------------------------------------------------------------------- */
+
+const REQUIRED_TEMPLATES = [
+  'index.html',
+  'front-page.html',
+  'archive-product.html',
+  'single-product.html',
+  'page-cart.html',
+  'page-checkout.html',
+  'page.html',
+  '404.html',
+];
+
+for (const required of REQUIRED_TEMPLATES) {
+  if (!templateFiles.includes(`templates/${required}`)) {
+    fail('templates/', `required template is missing: ${required}`);
+  }
+}
+
+// Pattern slugs referenced by templates, resolved from pattern headers.
+const patternSlugs = new Set(
+  patternFiles
+    .map((file) => read(file).slice(0, 400).match(/^\s*\*\s*Slug:\s*(.+)$/m)?.[1]?.trim())
+    .filter(Boolean),
+);
+
+// Overlays are nested inside parts/header.html — templates must not repeat them.
+const HEADER_NESTED_PARTS = new Set(['cart-drawer', 'quick-view']);
+
+for (const file of templateFiles) {
+  const markup = read(file);
+
+  const partRefs = [...markup.matchAll(/<!--\s*wp:template-part\s+({[^}]*})\s*\/-->/g)]
+    .map((match) => {
+      try {
+        return JSON.parse(match[1]).slug;
+      } catch {
+        return null;
+      }
+    })
+    .filter(Boolean);
+
+  if (!partRefs.includes('header')) {
+    fail(file, 'does not render the header template part');
+  }
+  if (!partRefs.includes('footer')) {
+    fail(file, 'does not render the footer template part');
+  }
+
+  partRefs
+    .filter((slug) => HEADER_NESTED_PARTS.has(slug))
+    .forEach((slug) =>
+      fail(
+        file,
+        `renders "${slug}" directly, but parts/header.html already nests it (duplicate ids)`,
+      ),
+    );
+
+  // Skip-link target. Documentation comments may quote `<main>` (this theme's
+  // template headers do), so drop non-block comments before counting elements.
+  const withoutComments = markup.replace(/<!--(?!\s*\/?wp:)[\s\S]*?-->/g, '');
+  const mains = [...withoutComments.matchAll(/<main\b[^>]*>/g)].map((match) => match[0]);
+
+  if (mains.length !== 1) {
+    fail(file, `expected exactly one <main> element, found ${mains.length}`);
+  } else if (!/\sid="supermart-main"/.test(mains[0])) {
+    fail(file, 'the <main> element is missing id="supermart-main" (skip-link target)');
+  }
+
+  // Referenced patterns must exist.
+  for (const match of markup.matchAll(/<!--\s*wp:pattern\s+({[^}]*})\s*\/-->/g)) {
+    let slug;
+    try {
+      slug = JSON.parse(match[1]).slug;
+    } catch {
+      fail(file, `pattern reference JSON is invalid: ${match[1]}`);
+      continue;
+    }
+
+    if (!slug) {
+      fail(file, 'pattern reference is missing a slug');
+      continue;
+    }
+
+    if (!patternSlugs.has(slug)) {
+      fail(file, `references unknown pattern "${slug}"`);
+    }
+  }
+}
+
+if (!read('parts/header.html').includes('href="#supermart-main"')) {
+  fail('parts/header.html', 'skip link does not target #supermart-main');
+}
+
+if (templateFiles.length > 0) {
+  pass(`${templateFiles.length} templates: header+footer, single skip target, patterns resolve`);
+}
+
+/* -------------------------------------------------------------------------- */
 /* Report                                                                     */
 /* -------------------------------------------------------------------------- */
 
@@ -442,4 +557,6 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log(`\nMarkup OK: ${partFiles.length} parts, ${patternFiles.length} patterns, 0 problems.`);
+console.log(
+  `\nMarkup OK: ${partFiles.length} parts, ${patternFiles.length} patterns, ${templateFiles.length} templates, 0 problems.`,
+);

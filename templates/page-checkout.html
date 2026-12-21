@@ -1,0 +1,44 @@
+<!--
+  Supermart Premium — templates/page-checkout.html
+  ============================================================================
+  Checkout page template, selected automatically by WooCommerce for the page
+  that holds the Checkout block (or the legacy [woocommerce_checkout] shortcode).
+
+  Distraction-free by design: no marketing sections, no newsletter, and the
+  page title is omitted because the Checkout block renders its own heading.
+  The checkout itself comes from `core/post-content`.
+-->
+
+<!-- wp:template-part {"slug":"header"} /-->
+
+<!-- wp:group {"tagName":"main","anchor":"supermart-main","className":"site-main container-site","layout":{"type":"default"},"style":{"spacing":{"padding":{"top":"clamp(1.5rem, 4vw, 2.5rem)","bottom":"clamp(2.5rem, 6vw, 4rem)"}}}} -->
+<main id="supermart-main" class="wp-block-group site-main container-site">
+
+	<!-- wp:woocommerce/store-notices /-->
+
+	<!-- wp:group {"className":"mb-6 flex flex-wrap items-center justify-between gap-3","layout":{"type":"default"}} -->
+	<div class="wp-block-group mb-6 flex flex-wrap items-center justify-between gap-3">
+
+		<!-- wp:html -->
+		<a class="inline-flex items-center gap-2 text-sm font-semibold text-body no-underline hover:underline" href="/cart/">
+			<i data-lucide="arrow-left"></i>
+			<span>Back to cart</span>
+		</a>
+		<!-- /wp:html -->
+
+		<!-- wp:html -->
+		<span class="inline-flex items-center gap-2 text-sm text-muted">
+			<i data-lucide="lock"></i>
+			<span>Secure checkout</span>
+		</span>
+		<!-- /wp:html -->
+
+	</div>
+	<!-- /wp:group -->
+
+	<!-- wp:post-content {"layout":{"type":"default"}} /-->
+
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer"} /-->
