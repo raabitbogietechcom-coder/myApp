@@ -1,0 +1,26 @@
+/*
+Theme Name: Supermart Premium
+Theme URI: https://github.com/raabitbogietechcom-coder/myApp
+Author: raabitbogietechcom
+Author URI: https://github.com/raabitbogietechcom-coder
+Description: A modern, lightweight, premium WooCommerce Full Site Editing block theme. Tailwind CSS v4 + Vite build pipeline, Alpine.js Store API cart drawer, GSAP animations, Swiper galleries, and complete theme.json design tokens — zero frontend jQuery.
+Version: 1.0.0
+Requires at least: 6.6
+Tested up to: 7.0
+Requires PHP: 8.0
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: supermart-premium
+Tags: full-site-editing, block-patterns, block-styles, e-commerce, woocommerce, custom-colors, custom-logo, custom-menu, editor-style, featured-images, wide-blocks, accessibility-ready, translation-ready
+*/
+
+/*
+ * This file only carries the required WordPress theme header.
+ *
+ * All front-end styling is authored in `assets/src/css/app.css`
+ * (Tailwind CSS v4 design tokens wired to theme.json presets) and compiled
+ * by Vite into `assets/dist/` — see `npm run build`.
+ *
+ * The compiled stylesheet is enqueued by `inc/enqueue.php`, which reads the
+ * Vite manifest so cache-busting hashes stay in sync with the build output.
+ */

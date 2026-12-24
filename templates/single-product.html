@@ -1,0 +1,125 @@
+<!--
+  Supermart Premium — templates/single-product.html
+  ============================================================================
+  Single product page built from WooCommerce Blocks: gallery, title, rating,
+  price, summary, add-to-cart form, SKU/category meta, the product-details
+  tabs, and a related-products collection.
+
+  Requires WooCommerce Blocks (WooCommerce ≥ 8.3). The quick-view modal in
+  parts/quick-view.html reads the same Store API product shape, so both views
+  always agree on price, stock and add-to-cart behaviour.
+-->
+
+<!-- wp:template-part {"slug":"header"} /-->
+
+<!-- wp:group {"tagName":"main","anchor":"supermart-main","className":"site-main container-wide","layout":{"type":"default"},"style":{"spacing":{"padding":{"top":"clamp(1.5rem, 4vw, 2.5rem)","bottom":"clamp(3rem, 7vw, 5rem)"}}}} -->
+<main id="supermart-main" class="wp-block-group site-main container-wide">
+
+	<!-- wp:woocommerce/breadcrumbs {"className":"mb-6 text-sm text-muted"} /-->
+
+	<!-- wp:woocommerce/store-notices /-->
+
+	<!-- wp:columns {"className":"gap-8 product-summary"} -->
+	<div class="wp-block-columns gap-8 product-summary">
+
+		<!-- wp:column {"width":"52%","className":"product-gallery"} -->
+		<div class="wp-block-column product-gallery" style="flex-basis:52%">
+
+			<!-- wp:woocommerce/product-image-gallery {"className":"overflow-hidden rounded-xl"} /-->
+
+		</div>
+		<!-- /wp:column -->
+
+		<!-- wp:column {"width":"48%","className":"product-details-col"} -->
+		<div class="wp-block-column product-details-col" style="flex-basis:48%">
+
+			<!-- wp:post-title {"level":1,"className":"text-3xl lg:text-4xl font-heading font-extrabold text-ink leading-tight","__woocommerceNamespace":"woocommerce/product-title"} /-->
+
+			<!-- wp:woocommerce/product-rating {"className":"mb-2"} /-->
+
+			<!-- wp:woocommerce/product-price {"className":"mb-4"} /-->
+
+			<!-- wp:post-excerpt {"className":"text-body leading-relaxed","__woocommerceNamespace":"woocommerce/product-summary","excerptLength":120} /-->
+
+			<!-- wp:woocommerce/add-to-cart-form {"className":"mb-4"} /-->
+
+			<!-- wp:group {"className":"card p-4 bg-surface-alt","layout":{"type":"default"},"style":{"spacing":{"blockGap":"0.5rem"}}} -->
+			<div class="wp-block-group card p-4 bg-surface-alt">
+
+				<!-- wp:html -->
+				<div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-body">
+					<span class="inline-flex items-center gap-2">
+						<i data-lucide="truck"></i>
+						<span>Next-day delivery</span>
+					</span>
+					<span class="inline-flex items-center gap-2">
+						<i data-lucide="rotate-ccw"></i>
+						<span>7-day returns</span>
+					</span>
+					<span class="inline-flex items-center gap-2">
+						<i data-lucide="shield-check"></i>
+						<span>Secure payment</span>
+					</span>
+				</div>
+				<!-- /wp:html -->
+
+			</div>
+			<!-- /wp:group -->
+
+			<!-- wp:woocommerce/product-meta -->
+			<div class="wp-block-woocommerce-product-meta">
+
+				<!-- wp:group {"className":"text-sm text-muted","layout":{"type":"flex","flexWrap":"wrap"},"style":{"spacing":{"blockGap":"1rem"}}} -->
+				<div class="wp-block-group text-sm text-muted">
+
+					<!-- wp:woocommerce/product-sku /-->
+
+					<!-- wp:post-terms {"term":"product_cat","prefix":"Category: "} /-->
+
+				</div>
+				<!-- /wp:group -->
+
+			</div>
+			<!-- /wp:woocommerce/product-meta -->
+
+		</div>
+		<!-- /wp:column -->
+
+	</div>
+	<!-- /wp:columns -->
+
+	<!-- wp:woocommerce/product-details {"className":"mt-12 product-details"} /-->
+
+	<!-- Related products -->
+	<!-- wp:group {"className":"section mt-8","layout":{"type":"default"},"style":{"spacing":{"blockGap":"1.5rem"}}} -->
+	<div class="wp-block-group section mt-8">
+
+		<!-- wp:heading {"level":2,"className":"text-2xl lg:text-3xl font-heading font-extrabold text-ink m-0"} -->
+		<h2 class="wp-block-heading text-2xl lg:text-3xl font-heading font-extrabold text-ink m-0">You may also like</h2>
+		<!-- /wp:heading -->
+
+		<!-- wp:woocommerce/product-collection {"queryId":2,"query":{"perPage":4,"pages":1,"offset":0,"postType":"product","order":"asc","orderBy":"title","search":"","exclude":[],"inherit":false,"taxQuery":{},"isProductCollectionBlock":true,"woocommerceOnSale":false,"woocommerceStockStatus":["instock","outofstock","onbackorder"],"woocommerceAttributes":[],"woocommerceHandPickedProducts":[]},"tagName":"div","displayLayout":{"type":"flex","columns":4,"shrinkColumns":true},"queryContextIncludes":["related-products"]} -->
+		<div class="wp-block-woocommerce-product-collection">
+
+			<!-- wp:woocommerce/product-template -->
+				<!-- wp:woocommerce/product-image {"showSaleBadge":false,"imageSizing":"thumbnail"} -->
+					<!-- wp:woocommerce/product-sale-badge {"align":"right"} /-->
+				<!-- /wp:woocommerce/product-image -->
+
+				<!-- wp:post-title {"level":3,"isLink":true,"__woocommerceNamespace":"woocommerce/product-title"} /-->
+
+				<!-- wp:woocommerce/product-price /-->
+
+				<!-- wp:woocommerce/product-button /-->
+			<!-- /wp:woocommerce/product-template -->
+
+		</div>
+		<!-- /wp:woocommerce/product-collection -->
+
+	</div>
+	<!-- /wp:group -->
+
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer"} /-->

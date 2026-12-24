@@ -1,0 +1,159 @@
+<!--
+  Supermart Premium — parts/footer.html
+  ============================================================================
+  Four-column dark footer: brand + socials, shop links, help links, and a
+  newsletter band, closed by a legal/payment bar.
+
+  Notes
+    • Social glyphs are hand-rolled inline SVGs — Lucide 1.91 ships no brand
+      icons, so `data-lucide` cannot be used here.
+    • Link lists use core/list so they stay editable in the Site Editor.
+    • The newsletter form is a shell: point `action` at your provider
+      (Mailchimp, Klaviyo, FluentCRM…) or swap the block for a plugin form.
+      Without an `action` it posts to the current URL and changes nothing.
+    • Payment badges are text, not trademarked logos.
+-->
+
+<!-- wp:group {"tagName":"footer","className":"site-footer","layout":{"type":"default"}} -->
+<footer class="wp-block-group site-footer">
+
+	<!-- wp:group {"className":"container-wide","layout":{"type":"default"}} -->
+	<div class="wp-block-group container-wide">
+
+		<!-- wp:group {"className":"site-footer__grid py-12 lg:py-16","layout":{"type":"flex","flexWrap":"wrap","verticalAlignment":"top"},"style":{"spacing":{"blockGap":"2rem"}}} -->
+		<div class="wp-block-group site-footer__grid py-12 lg:py-16">
+
+			<!-- Brand + socials -->
+			<!-- wp:group {"className":"basis-full lg:basis-[26%] grow","layout":{"type":"default"},"style":{"spacing":{"blockGap":"1rem"}}} -->
+			<div class="wp-block-group basis-full lg:basis-[26%] grow">
+
+				<!-- wp:site-title {"level":0,"className":"footer-brand text-2xl font-extrabold text-white no-underline"} /-->
+
+				<!-- wp:paragraph {"className":"footer-blurb max-w-sm text-sm leading-relaxed"} -->
+				<p class="footer-blurb max-w-sm text-sm leading-relaxed">Neighbourhood groceries, delivered fresh. Hand-picked produce, honest prices, and a team that knows your street.</p>
+				<!-- /wp:paragraph -->
+
+				<!-- wp:html -->
+				<div class="footer-social mt-2">
+					<a href="https://facebook.com/" rel="noopener noreferrer nofollow" target="_blank" aria-label="Supermart on Facebook">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+							<path d="M15 3h-2.5A4.5 4.5 0 0 0 8 7.5V10H5.5v3.5H8V21h3.5v-7.5H14L14.5 10H11.5V7.5A1 1 0 0 1 12.5 6.5H15Z" />
+						</svg>
+					</a>
+					<a href="https://instagram.com/" rel="noopener noreferrer nofollow" target="_blank" aria-label="Supermart on Instagram">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+							<rect x="3" y="3" width="18" height="18" rx="5" />
+							<circle cx="12" cy="12" r="4" />
+							<circle cx="17.25" cy="6.75" r="0.75" fill="currentColor" stroke="none" />
+						</svg>
+					</a>
+					<a href="https://x.com/" rel="noopener noreferrer nofollow" target="_blank" aria-label="Supermart on X">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+							<path d="M4 4l7.2 8.6L4.4 20" />
+							<path d="M20 4l-7.2 8.6L19.6 20" />
+						</svg>
+					</a>
+					<a href="https://youtube.com/" rel="noopener noreferrer nofollow" target="_blank" aria-label="Supermart on YouTube">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+							<rect x="2.5" y="5.5" width="19" height="13" rx="4" />
+							<path d="M10.5 9.5l5 2.5-5 2.5Z" fill="currentColor" stroke="none" />
+						</svg>
+					</a>
+				</div>
+				<!-- /wp:html -->
+
+			</div>
+			<!-- /wp:group -->
+
+			<!-- Shop -->
+			<!-- wp:group {"className":"basis-1/2 lg:basis-[16%]","layout":{"type":"default"}} -->
+			<div class="wp-block-group basis-1/2 lg:basis-[16%]">
+
+				<!-- wp:paragraph {"className":"footer-title"} -->
+				<p class="footer-title">Shop</p>
+				<!-- /wp:paragraph -->
+
+				<!-- wp:list {"className":"footer-links"} -->
+				<ul class="wp-block-list footer-links">
+					<!-- wp:list-item --><li><a href="/shop/">All products</a></li><!-- /wp:list-item -->
+					<!-- wp:list-item --><li><a href="/product-category/produce/">Fresh produce</a></li><!-- /wp:list-item -->
+					<!-- wp:list-item --><li><a href="/product-category/bakery/">Bakery</a></li><!-- /wp:list-item -->
+					<!-- wp:list-item --><li><a href="/shop/?on_sale=1">Weekly offers</a></li><!-- /wp:list-item -->
+				</ul>
+				<!-- /wp:list -->
+
+			</div>
+			<!-- /wp:group -->
+
+			<!-- Help -->
+			<!-- wp:group {"className":"basis-1/2 lg:basis-[16%]","layout":{"type":"default"}} -->
+			<div class="wp-block-group basis-1/2 lg:basis-[16%]">
+
+				<!-- wp:paragraph {"className":"footer-title"} -->
+				<p class="footer-title">Help</p>
+				<!-- /wp:paragraph -->
+
+				<!-- wp:list {"className":"footer-links"} -->
+				<ul class="wp-block-list footer-links">
+					<!-- wp:list-item --><li><a href="/my-account/">My account</a></li><!-- /wp:list-item -->
+					<!-- wp:list-item --><li><a href="/my-account/orders/">Track my order</a></li><!-- /wp:list-item -->
+					<!-- wp:list-item --><li><a href="/shipping-returns/">Shipping &amp; returns</a></li><!-- /wp:list-item -->
+					<!-- wp:list-item --><li><a href="/contact/">Contact us</a></li><!-- /wp:list-item -->
+				</ul>
+				<!-- /wp:list -->
+
+			</div>
+			<!-- /wp:group -->
+
+			<!-- Newsletter -->
+			<!-- wp:group {"className":"basis-full lg:basis-[26%] grow","layout":{"type":"default"}} -->
+			<div class="wp-block-group basis-full lg:basis-[26%] grow">
+
+				<!-- wp:paragraph {"className":"footer-title"} -->
+				<p class="footer-title">Fresh in your inbox</p>
+				<!-- /wp:paragraph -->
+
+				<!-- wp:html -->
+				<form class="flex flex-col gap-2" method="post" action="#" data-newsletter>
+					<label class="sr-only" for="supermart-footer-email">Email address</label>
+					<input
+						id="supermart-footer-email"
+						class="newsletter__input"
+						type="email"
+						name="email"
+						autocomplete="email"
+						required
+						placeholder="you@example.com"
+					/>
+					<button class="btn btn--accent btn--block" type="submit">
+						<i data-lucide="mail"></i>
+						<span>Subscribe</span>
+					</button>
+					<p class="text-xs leading-relaxed text-slate-400">Weekly deals and seasonal picks. Unsubscribe any time.</p>
+				</form>
+				<!-- /wp:html -->
+
+			</div>
+			<!-- /wp:group -->
+
+		</div>
+		<!-- /wp:group -->
+
+		<!-- Legal + payment bar -->
+		<!-- wp:html -->
+		<div class="footer-bottom">
+			<p>&copy; <span data-current-year>2025</span> Supermart Premium. All rights reserved.</p>
+			<div class="footer-payments flex flex-wrap items-center gap-2">
+				<span class="payment-badge">Visa</span>
+				<span class="payment-badge">Mastercard</span>
+				<span class="payment-badge">Amex</span>
+				<span class="payment-badge">COD</span>
+			</div>
+		</div>
+		<!-- /wp:html -->
+
+	</div>
+	<!-- /wp:group -->
+
+</footer>
+<!-- /wp:group -->

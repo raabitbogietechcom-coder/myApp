@@ -1,0 +1,36 @@
+<!--
+  Supermart Premium — templates/page-cart.html
+  ============================================================================
+  Cart page template, selected automatically by WooCommerce for the page that
+  holds the Cart block (or the legacy [woocommerce_cart] shortcode).
+
+  The cart itself renders through `core/post-content`, so it works whether the
+  store uses the Cart block or a shortcode — no hard dependency on
+  `woocommerce/page-content-wrapper`, which only exists in newer WooCommerce
+  releases. The slide-out drawer (parts/cart-drawer.html) reads the same Store
+  API cart, so quantities stay in sync across both surfaces.
+-->
+
+<!-- wp:template-part {"slug":"header"} /-->
+
+<!-- wp:group {"tagName":"main","anchor":"supermart-main","className":"site-main container-wide","layout":{"type":"default"},"style":{"spacing":{"padding":{"top":"clamp(1.5rem, 4vw, 2.5rem)","bottom":"clamp(2.5rem, 6vw, 4rem)"}}}} -->
+<main id="supermart-main" class="wp-block-group site-main container-wide">
+
+	<!-- wp:woocommerce/store-notices /-->
+
+	<!-- wp:post-title {"level":1,"className":"text-3xl lg:text-4xl font-heading font-extrabold text-ink mb-6"} /-->
+
+	<!-- wp:post-content {"layout":{"type":"default"}} /-->
+
+</main>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"container-wide","layout":{"type":"default"}} -->
+<div class="wp-block-group container-wide">
+
+	<!-- wp:pattern {"slug":"supermart-premium/trust-bar"} /-->
+
+</div>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer"} /-->

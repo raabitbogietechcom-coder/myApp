@@ -1,0 +1,236 @@
+<!--
+  Supermart Premium — parts/header.html
+  ============================================================================
+  Sticky glassmorphism header.
+
+  Structure
+    <header class="site-header glass">   ← sticky shell (position/z-index in
+                                          app.css, state attributes toggled by
+                                          assets/src/js/header.js)
+      announcement strip                 ← collapses once scrolled
+      bar: brand · search · actions
+      nav row                            ← desktop only
+    </header>
+    mobile menu overlay                  ← sibling of <header>, NOT a child
+    cart drawer + quick view             ← nested template parts, also outside
+                                          <header>
+
+  Why the overlays live outside <header>
+    `.glass` sets `backdrop-filter`, which makes the element a containing block
+    for `position: fixed` descendants. Keeping the drawer/modal outside the
+    glass shell guarantees they cover the full viewport. The fixed overlays are
+    nested here so every template that renders this header automatically gets
+    a working cart and quick view — no duplication in Step 5 templates.
+
+  Editing
+    Brand, search, and navigation are core blocks and fully editable in the
+    Site Editor. The action cluster, announcement strip, and overlays are
+    Custom HTML blocks: their Alpine hooks (`x-data`, `@click`, `:aria-*`)
+    cannot be stored on core blocks without invalidating them.
+-->
+
+<!--
+  Skip link — first focusable element on every template. It targets the
+  `supermart-main` anchor that each template sets on its <main> (block
+  attribute `anchor`, rendered as id="supermart-main").
+-->
+<!-- wp:html -->
+<a class="skip-link" href="#supermart-main">Skip to content</a>
+<!-- /wp:html -->
+
+<!-- wp:group {"tagName":"header","className":"site-header glass","layout":{"type":"default"}} -->
+<header class="wp-block-group site-header glass">
+
+	<!-- Announcement strip -->
+	<!-- wp:html -->
+	<div class="supermart-announcement">
+		<div class="site-header__inner supermart-announcement__inner">
+			<p class="flex items-center gap-2">
+				<i data-lucide="truck" class="shrink-0"></i>
+				<span>Free next-day delivery on qualifying orders — order before 2pm.</span>
+			</p>
+			<p class="hidden items-center gap-2 md:flex">
+				<i data-lucide="phone" class="shrink-0"></i>
+				<a href="tel:+10000000000">+1 (000) 000-0000</a>
+				<span class="opacity-40" aria-hidden="true">|</span>
+				<a href="/my-account/orders/">Track order</a>
+			</p>
+		</div>
+	</div>
+	<!-- /wp:html -->
+
+	<!-- Main bar -->
+	<!-- wp:group {"className":"site-header__inner site-header__bar","layout":{"type":"flex","flexWrap":"nowrap","verticalAlignment":"center","justifyContent":"space-between"},"style":{"spacing":{"blockGap":"1rem"}}} -->
+	<div class="wp-block-group site-header__inner site-header__bar">
+
+		<!-- wp:group {"className":"site-header__brand","layout":{"type":"flex","flexWrap":"nowrap","verticalAlignment":"center"},"style":{"spacing":{"blockGap":"0.75rem"}}} -->
+		<div class="wp-block-group site-header__brand">
+
+			<!-- wp:site-logo {"width":44,"shouldSyncIcon":false,"className":"site-header__logo"} /-->
+
+			<!-- wp:group {"className":"site-header__identity","layout":{"type":"flex","orientation":"vertical"},"style":{"spacing":{"blockGap":"0.125rem"}}} -->
+			<div class="wp-block-group site-header__identity">
+
+				<!-- wp:site-title {"level":0,"isLink":true,"className":"site-header__title"} /-->
+
+				<!-- wp:site-tagline {"className":"site-header__tagline"} /-->
+
+			</div>
+			<!-- /wp:group -->
+
+		</div>
+		<!-- /wp:group -->
+
+		<!-- wp:search {"label":"Search products","showLabel":false,"placeholder":"Search fruit, veg, pantry…","width":100,"widthUnit":"%","buttonText":"Search","buttonPosition":"button-inside","buttonUseIcon":true,"className":"site-header__search"} /-->
+
+		<!-- Action cluster -->
+		<!-- wp:html -->
+		<div class="site-header__actions" x-data>
+			<a class="header-icon-btn hidden lg:inline-flex" href="/my-account/" aria-label="My account">
+				<i data-lucide="user"></i>
+			</a>
+
+			<button
+				type="button"
+				class="header-icon-btn"
+				data-cart-open
+				@click="$store.cart.open = true"
+				:aria-expanded="$store.cart.open ? 'true' : 'false'"
+				aria-controls="supermart-cart-drawer"
+				aria-label="Open cart"
+			>
+				<i data-lucide="shopping-cart"></i>
+				<span class="cart-count" x-show="$store.cart.count > 0" x-text="$store.cart.count" aria-hidden="true">0</span>
+			</button>
+
+			<button
+				type="button"
+				class="header-icon-btn site-header__menu-toggle"
+				@click="$store.menu.toggle()"
+				:aria-expanded="$store.menu.open ? 'true' : 'false'"
+				aria-controls="supermart-mobile-menu"
+				aria-label="Open menu"
+			>
+				<i data-lucide="menu"></i>
+			</button>
+		</div>
+		<!-- /wp:html -->
+
+	</div>
+	<!-- /wp:group -->
+
+	<!-- Desktop navigation row -->
+	<!-- wp:group {"className":"site-header__inner site-header__nav","layout":{"type":"flex","flexWrap":"nowrap","verticalAlignment":"center","justifyContent":"space-between"},"style":{"spacing":{"blockGap":"1rem"}}} -->
+	<div class="wp-block-group site-header__inner site-header__nav">
+
+		<!-- wp:navigation {"className":"supermart-nav","overlayMenu":"never","ariaLabel":"Primary","layout":{"type":"flex","justifyContent":"left","flexWrap":"wrap"}} -->
+			<!-- wp:navigation-link {"label":"Shop all","url":"/shop/","kind":"custom"} /-->
+			<!-- wp:navigation-link {"label":"Fresh produce","url":"/product-category/produce/","kind":"custom"} /-->
+			<!-- wp:navigation-link {"label":"Bakery","url":"/product-category/bakery/","kind":"custom"} /-->
+			<!-- wp:navigation-link {"label":"Pantry","url":"/product-category/pantry/","kind":"custom"} /-->
+			<!-- wp:navigation-link {"label":"Deals","url":"/shop/?on_sale=1","kind":"custom"} /-->
+		<!-- /wp:navigation -->
+
+		<!-- wp:html -->
+		<div class="flex items-center gap-4 text-sm">
+			<a class="flex items-center gap-1.5 font-semibold text-primary-dark no-underline hover:underline" href="/shop/?on_sale=1">
+				<i data-lucide="badge-percent"></i>
+				<span>Weekly offers</span>
+			</a>
+			<a class="flex items-center gap-1.5 font-medium text-body no-underline hover:underline" href="/my-account/orders/">
+				<i data-lucide="package"></i>
+				<span>Track my order</span>
+			</a>
+		</div>
+		<!-- /wp:html -->
+
+	</div>
+	<!-- /wp:group -->
+
+</header>
+<!-- /wp:group -->
+
+<!-- Mobile menu overlay — fixed, so it lives outside the glass <header>. -->
+<!-- wp:html -->
+<div
+	id="supermart-mobile-menu"
+	class="mobile-menu"
+	x-data
+	x-show="$store.menu.open"
+	x-cloak
+	role="dialog"
+	aria-modal="true"
+	aria-label="Site menu"
+	@keydown.escape.window="$store.menu.close()"
+>
+	<div
+		class="overlay__backdrop"
+		x-show="$store.menu.open"
+		x-transition.opacity.duration.200ms
+		@click="$store.menu.close()"
+		aria-hidden="true"
+	></div>
+
+	<div
+		class="mobile-menu__panel"
+		x-show="$store.menu.open"
+		x-trap="$store.menu.open"
+		x-transition:enter="transition transform duration-300 ease-out"
+		x-transition:enter-start="-translate-x-full"
+		x-transition:enter-end="translate-x-0"
+		x-transition:leave="transition transform duration-200 ease-in"
+		x-transition:leave-start="translate-x-0"
+		x-transition:leave-end="-translate-x-full"
+	>
+		<div class="mobile-menu__header">
+			<span class="font-heading text-lg font-bold text-ink">Menu</span>
+			<button type="button" class="overlay__close" @click="$store.menu.close()" aria-label="Close menu">
+				<i data-lucide="x"></i>
+			</button>
+		</div>
+
+		<nav class="mobile-menu__body" aria-label="Mobile">
+			<a class="mobile-menu__link" href="/shop/" @click="$store.menu.close()">
+				<span>Shop all</span>
+				<i data-lucide="chevron-right"></i>
+			</a>
+			<a class="mobile-menu__link" href="/product-category/produce/" @click="$store.menu.close()">
+				<span>Fresh produce</span>
+				<i data-lucide="chevron-right"></i>
+			</a>
+			<a class="mobile-menu__link" href="/product-category/bakery/" @click="$store.menu.close()">
+				<span>Bakery</span>
+				<i data-lucide="chevron-right"></i>
+			</a>
+			<a class="mobile-menu__link" href="/product-category/pantry/" @click="$store.menu.close()">
+				<span>Pantry</span>
+				<i data-lucide="chevron-right"></i>
+			</a>
+			<a class="mobile-menu__link" href="/shop/?on_sale=1" @click="$store.menu.close()">
+				<span>Weekly offers</span>
+				<i data-lucide="chevron-right"></i>
+			</a>
+			<a class="mobile-menu__link" href="/my-account/" @click="$store.menu.close()">
+				<span>My account</span>
+				<i data-lucide="chevron-right"></i>
+			</a>
+		</nav>
+
+		<div class="mobile-menu__footer">
+			<a class="btn btn--primary btn--block" href="/shop/" @click="$store.menu.close()">
+				<i data-lucide="store"></i>
+				<span>Start shopping</span>
+			</a>
+			<a class="btn btn--ghost btn--block" href="/my-account/orders/" @click="$store.menu.close()">
+				<i data-lucide="package"></i>
+				<span>Track my order</span>
+			</a>
+		</div>
+	</div>
+</div>
+<!-- /wp:html -->
+
+<!-- Cart drawer + quick view ship with the header so they exist everywhere. -->
+<!-- wp:template-part {"slug":"cart-drawer"} /-->
+
+<!-- wp:template-part {"slug":"quick-view"} /-->

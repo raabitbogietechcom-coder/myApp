@@ -1,0 +1,96 @@
+<!--
+  Supermart Premium — templates/archive-product.html
+  ============================================================================
+  WooCommerce product archive (shop, product category, product tag).
+
+  Requires the WooCommerce Blocks templates (WooCommerce ≥ 8.3 ships them).
+  The Product Collection uses `inherit: true` so it renders the *current*
+  archive query — category filters, search, pagination and ordering all keep
+  working. Pagination lives inside the collection, exactly as WooCommerce's
+  own blockified template does.
+
+  Card visuals live in app.css under "WooCommerce product collection" so the
+  block markup stays close to WooCommerce's defaults and survives upgrades.
+-->
+
+<!-- wp:template-part {"slug":"header"} /-->
+
+<!-- wp:group {"tagName":"main","anchor":"supermart-main","className":"site-main container-wide","layout":{"type":"default"},"style":{"spacing":{"padding":{"top":"clamp(1.5rem, 4vw, 2.5rem)","bottom":"clamp(3rem, 7vw, 5rem)"}}}} -->
+<main id="supermart-main" class="wp-block-group site-main container-wide">
+
+	<!-- wp:woocommerce/breadcrumbs {"className":"mb-4 text-sm text-muted"} /-->
+
+	<!-- wp:woocommerce/store-notices /-->
+
+	<!-- wp:group {"className":"mb-8","layout":{"type":"default"},"style":{"spacing":{"blockGap":"0.5rem"}}} -->
+	<div class="wp-block-group mb-8">
+
+		<!-- wp:query-title {"type":"archive","showPrefix":false,"className":"text-3xl lg:text-4xl font-heading font-extrabold text-ink m-0"} /-->
+
+		<!-- wp:term-description {"className":"text-body max-w-2xl m-0"} /-->
+
+	</div>
+	<!-- /wp:group -->
+
+	<!-- wp:group {"className":"mb-6 items-center","layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between","verticalAlignment":"center"},"style":{"spacing":{"blockGap":"1rem"}}} -->
+	<div class="wp-block-group mb-6 items-center">
+
+		<!-- wp:woocommerce/product-results-count {"className":"text-sm font-medium text-muted"} /-->
+
+		<!-- wp:woocommerce/catalog-sorting {"className":"text-sm"} /-->
+
+	</div>
+	<!-- /wp:group -->
+
+	<!-- wp:woocommerce/product-collection {"queryId":0,"query":{"woocommerceAttributes":[],"woocommerceStockStatus":["instock","outofstock","onbackorder"],"taxQuery":{},"isProductCollectionBlock":true,"perPage":12,"pages":0,"offset":0,"postType":"product","order":"asc","orderBy":"title","author":"","search":"","exclude":[],"sticky":"","inherit":true},"tagName":"div","dimensions":{"widthType":"fill","fixedWidth":""},"displayLayout":{"type":"flex","columns":4,"shrinkColumns":true},"convertedFromProducts":false,"queryContextIncludes":["collection"]} -->
+	<div class="wp-block-woocommerce-product-collection">
+
+		<!-- wp:woocommerce/product-template -->
+			<!-- wp:woocommerce/product-image {"showSaleBadge":false,"imageSizing":"thumbnail"} -->
+				<!-- wp:woocommerce/product-sale-badge {"align":"right"} /-->
+			<!-- /wp:woocommerce/product-image -->
+
+			<!-- wp:post-title {"level":2,"isLink":true,"__woocommerceNamespace":"woocommerce/product-title"} /-->
+
+			<!-- wp:woocommerce/product-price /-->
+
+			<!-- wp:woocommerce/product-button /-->
+		<!-- /wp:woocommerce/product-template -->
+
+		<!-- wp:query-pagination {"className":"mt-10","layout":{"type":"flex","justifyContent":"center"}} -->
+			<!-- wp:query-pagination-previous {"label":"Previous"} /-->
+			<!-- wp:query-pagination-numbers /-->
+			<!-- wp:query-pagination-next {"label":"Next"} /-->
+		<!-- /wp:query-pagination -->
+
+		<!-- wp:woocommerce/product-collection-no-results -->
+			<!-- wp:group {"className":"card p-8 text-center","layout":{"type":"flex","orientation":"vertical","justifyContent":"center"},"style":{"spacing":{"blockGap":"0.75rem"}}} -->
+			<div class="wp-block-group card p-8 text-center">
+
+				<!-- wp:heading {"level":2,"className":"text-2xl font-heading font-bold text-ink m-0"} -->
+				<h2 class="wp-block-heading text-2xl font-heading font-bold text-ink m-0">No products found</h2>
+				<!-- /wp:heading -->
+
+				<!-- wp:paragraph {"className":"text-body m-0"} -->
+				<p class="text-body m-0">Try a different category or clear your filters.</p>
+				<!-- /wp:paragraph -->
+
+				<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->
+				<div class="wp-block-buttons">
+					<!-- wp:button {"className":"btn btn--primary"} -->
+					<div class="wp-block-button btn btn--primary"><a class="wp-block-button__link wp-element-button" href="/shop/">Browse all products</a></div>
+					<!-- /wp:button -->
+				</div>
+				<!-- /wp:buttons -->
+
+			</div>
+			<!-- /wp:group -->
+		<!-- /wp:woocommerce/product-collection-no-results -->
+
+	</div>
+	<!-- /wp:woocommerce/product-collection -->
+
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer"} /-->

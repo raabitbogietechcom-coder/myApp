@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# NOTE: assets/dist/ is intentionally committed — the theme loads the
+# compiled bundle + Vite manifest from it in production (no build server
+# required on the WordPress host).
+
+# Local design preview (generated, not part of the theme)
+preview/
+
+# Generated static demo pages (build with: node demo/build.mjs)
+demo/*.html
+
+# Third-party stock lookups (not bundled)
+image-search/
+
+# Packaged theme archives (npm run package)
+build/

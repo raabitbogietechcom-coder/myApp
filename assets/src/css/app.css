@@ -1,0 +1,2350 @@
+/* =============================================================================
+   Supermart Premium — Base App Stylesheet (Tailwind CSS v4)
+   =============================================================================
+   Stack    : Tailwind CSS v4 compiled by Vite (`@tailwindcss/vite`) — no
+              PostCSS config, no Sass, no jQuery.
+   Tokens   : Every token below mirrors a `theme.json` setting (Step 2) and
+              resolves through WordPress custom properties with a hard fallback,
+              so `npm run dev` renders correctly outside WordPress and the
+              Site Editor stays the single source of truth in production.
+
+              Color presets (theme.json slugs → --wp--preset--color--*):
+                primary, primary-dark, primary-soft, accent, accent-dark,
+                ink, body, muted, surface, surface-alt, border,
+                success, warning, danger, sale, info
+              Font presets (--wp--preset--font-family--*):
+                body, heading
+              Custom settings (--wp--custom--*):
+                radius.{sm,md,lg,xl}, shadow.{soft,lift},
+                glass.{background,border,blur}
+
+   Layers   : Composed manually instead of `@import "tailwindcss"`:
+                • theme      → Tailwind design tokens (lowest)
+                • base       → preflight + our element resets
+                • components → theme component classes (Steps 3–5)
+                • (none)     → utilities are intentionally UNLAYERED
+              WordPress global styles output unlayered element rules
+              (h1, a, .wp-block-* …). Layered utilities would LOSE to them;
+              unlayered utilities win by class specificity, so `class="text-xl"`
+              on a heading behaves exactly as a Tailwind developer expects,
+              while theme.json still owns all baseline element styling.
+
+   Scanning : `@source` globs below are the contract for utility detection —
+              templates/, parts/, patterns/ and JS strings are all scanned.
+   ========================================================================== */
+
+/* Layer order: theme < base < components < (unlayered utilities + WP core) */
+@layer theme, base, components;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+/* Unlayered on purpose — see "Layers" above. */
+@import "tailwindcss/utilities.css";
+
+/* =============================================================================
+   Self-hosted variable fonts (no external CDN — bundled by Vite from
+   @fontsource-variable packages, latin + latin-ext subsets only).
+   unicode-range keeps runtime downloads to a single woff2 per family.
+   ========================================================================== */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* --- Content sources (class detection) ----------------------------------- */
+@source "../../../templates/**/*.html";
+@source "../../../parts/**/*.html";
+@source "../../../patterns/**/*.php";
+@source "../js/**/*.js";
+
+/* Alpine's anti-flash attribute — hides overlays until Alpine boots. */
+@layer base {
+  [x-cloak] {
+    display: none !important;
+  }
+}
+
+/* =============================================================================
+   Design tokens
+   ========================================================================== */
+@theme {
+  /* --- Typography -------------------------------------------------------- */
+  --font-sans: var(
+    --wp--preset--font-family--body,
+    'Inter Variable',
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif
+  );
+  --font-heading: var(
+    --wp--preset--font-family--heading,
+    var(
+      --wp--preset--font-family--body,
+      'Plus Jakarta Sans Variable',
+      'Inter Variable',
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      Roboto,
+      Arial,
+      sans-serif
+    )
+  );
+
+  /* --- Brand ------------------------------------------------------------- */
+  --color-primary: var(--wp--preset--color--primary, #16a34a);
+  --color-primary-dark: var(--wp--preset--color--primary-dark, #15803d);
+  --color-primary-soft: var(--wp--preset--color--primary-soft, #dcfce7);
+  --color-accent: var(--wp--preset--color--accent, #f97316);
+  --color-accent-dark: var(--wp--preset--color--accent-dark, #ea580c);
+
+  /* --- Neutrals ---------------------------------------------------------- */
+  --color-ink: var(--wp--preset--color--ink, #0f172a);
+  --color-body: var(--wp--preset--color--body, #334155);
+  --color-muted: var(--wp--preset--color--muted, #64748b);
+  --color-surface: var(--wp--preset--color--surface, #ffffff);
+  --color-surface-alt: var(--wp--preset--color--surface-alt, #f8fafc);
+  --color-border: var(--wp--preset--color--border, #e2e8f0);
+
+  /* --- Semantic / commerce ----------------------------------------------- */
+  --color-success: var(--wp--preset--color--success, #16a34a);
+  --color-warning: var(--wp--preset--color--warning, #f59e0b);
+  --color-danger: var(--wp--preset--color--danger, #ef4444);
+  --color-sale: var(--wp--preset--color--sale, #ef4444);
+  --color-info: var(--wp--preset--color--info, #0ea5e9);
+
+  /* --- Radius (mirrors theme.json settings.custom.radius) ----------------- */
+  --radius-sm: var(--wp--custom--radius--sm, 0.375rem);
+  --radius-md: var(--wp--custom--radius--md, 0.625rem);
+  --radius-lg: var(--wp--custom--radius--lg, 1rem);
+  --radius-xl: var(--wp--custom--radius--xl, 1.5rem);
+
+  /* --- Elevation (mirrors theme.json settings.custom.shadow) -------------- */
+  --shadow-soft: var(
+    --wp--custom--shadow--soft,
+    0 1px 2px rgb(15 23 42 / 0.05),
+    0 6px 16px rgb(15 23 42 / 0.06)
+  );
+  --shadow-lift: var(
+    --wp--custom--shadow--lift,
+    0 2px 4px rgb(15 23 42 / 0.05),
+    0 16px 40px rgb(15 23 42 / 0.1)
+  );
+
+  /* --- Glassmorphism (sticky header, drawers — mirrors settings.custom.glass) */
+  --color-glass: var(--wp--custom--glass--background, rgb(255 255 255 / 0.72));
+  --color-glass-border: var(--wp--custom--glass--border, rgb(255 255 255 / 0.55));
+  --blur-glass: var(--wp--custom--glass--blur, 16px);
+}
+
+/* =============================================================================
+   Base layer — element defaults (below utilities, above nothing user-facing)
+   Note: heading COLOR is deliberately not set here. It must inherit from
+   ancestors so dark hero sections work; theme.json sets the default heading
+   color via styles.elements.heading (Step 2), which Site Editor can override.
+   ========================================================================== */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* Lenis (Step 3) takes over smooth scrolling when it initializes. */
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--wp--preset--color--surface, #ffffff);
+    color: var(--wp--preset--color--body, #334155);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+    text-wrap: balance;
+  }
+
+  /* Alpine.js: keep cloaked markup hidden until its component initializes. */
+  [x-cloak] {
+    display: none !important;
+  }
+
+  /* WCAG: honour OS-level reduced motion. GSAP/Lenis checks this too (Step 3). */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* Accessible, visible focus ring on every interactive element. */
+  :focus-visible {
+    outline: 2px solid var(--wp--preset--color--primary, #16a34a);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--wp--preset--color--primary, #16a34a);
+    color: #ffffff;
+  }
+}
+
+/* =============================================================================
+   Custom utilities (compiled only when used — tree-shaken like the rest)
+   ========================================================================== */
+
+/* Glassmorphism surface for the sticky header, cart drawer, and modals. */
+@utility glass {
+  background-color: var(--wp--custom--glass--background, rgb(255 255 255 / 0.72));
+  border: 1px solid var(--wp--custom--glass--border, rgb(255 255 255 / 0.55));
+  -webkit-backdrop-filter: blur(var(--wp--custom--glass--blur, 16px)) saturate(160%);
+  backdrop-filter: blur(var(--wp--custom--glass--blur, 16px)) saturate(160%);
+}
+
+/* Layout containers wired to theme.json's global layout sizes. */
+@utility container-site {
+  width: 100%;
+  margin-inline: auto;
+  max-width: var(--wp--style--global--content-size, 80rem);
+  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+@utility container-wide {
+  width: 100%;
+  margin-inline: auto;
+  max-width: var(--wp--style--global--wide-size, 90rem);
+  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+/* =============================================================================
+   Skip link — intentionally UNLAYERED so it outranks WordPress core's
+   screen-reader styles regardless of source order. Templates must use the
+   `skip-link` class alone (never `screen-reader-text`), and move focus with
+   the native :focus state (keyboard users only — the link is off-canvas).
+   ========================================================================== */
+.skip-link {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 10000;
+  padding: 0.875rem 1.5rem;
+  border-radius: var(--radius-md, 0.625rem);
+  background-color: var(--color-ink, #0f172a);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: var(--shadow-lift, 0 16px 40px rgb(15 23 42 / 0.15));
+  transform: translateY(calc(-100% - 2rem));
+  transition: transform 0.2s ease-in-out;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+  outline: 2px solid var(--color-primary, #16a34a);
+  outline-offset: 3px;
+}
+
+/* =============================================================================
+   Step 3 component styles — overlays, motion layer, toasts
+   ========================================================================== */
+@layer components {
+  /* Background scroll lock while cart drawer / modal / menu is open.
+     Applied by lockScroll() in animations.js (class survives Lenis). */
+  .is-scroll-locked {
+    overflow: hidden;
+  }
+
+  /* SplitType line masks (animations.js) — words slide up from below. */
+  .split-line {
+    overflow: hidden;
+    padding-bottom: 0.1em;
+    margin-bottom: -0.1em;
+  }
+
+  .split-word {
+    display: inline-block;
+    will-change: transform;
+  }
+
+  /* Notyf toast polish — match theme radius/elevation/type. */
+  .notyf__toast {
+    border-radius: var(--radius-md, 0.625rem);
+    box-shadow: var(--shadow-lift, 0 16px 40px rgb(15 23 42 / 0.1));
+    font-family: var(--font-sans);
+    overflow: hidden;
+  }
+
+  .notyf__message {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  /* Tom Select — inherit theme typography inside the control. */
+  .ts-control-supermart,
+  .ts-dropdown-supermart {
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    border-color: var(--wp--preset--color--border, #e2e8f0);
+    border-radius: var(--radius-md, 0.625rem);
+  }
+
+  .ts-control-supermart:focus {
+    border-color: var(--wp--preset--color--primary, #16a34a);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--wp--preset--color--primary, #16a34a) 18%, transparent);
+  }
+
+  .ts-dropdown-supermart .ts-option-supermart.active {
+    background-color: var(--wp--preset--color--primary, #16a34a);
+  }
+}
+
+/* =============================================================================
+   Step 4 component styles — header, navigation, overlays, footer, patterns
+   -----------------------------------------------------------------------------
+   These are semantic component classes applied from parts/ and patterns/.
+   Layout primitives stay as Tailwind utilities in the markup; anything that
+   is reused, stateful, or needs a pseudo-element lives here so the block
+   markup stays readable and editable in the Site Editor.
+   ========================================================================== */
+@layer components {
+  /* --------------------------------------------------------------------- */
+  /* Buttons                                                               */
+  /* --------------------------------------------------------------------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.8125rem 1.5rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.1;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color 0.18s ease,
+      border-color 0.18s ease,
+      color 0.18s ease,
+      box-shadow 0.18s ease,
+      transform 0.18s ease;
+  }
+
+  .btn:focus-visible {
+    outline: 2px solid var(--color-primary, #16a34a);
+    outline-offset: 2px;
+  }
+
+  .btn--primary {
+    background-color: var(--color-primary, #16a34a);
+    color: #ffffff;
+    box-shadow: 0 10px 24px -12px rgb(22 163 74 / 0.75);
+  }
+
+  .btn--primary:hover {
+    background-color: var(--color-primary-dark, #15803d);
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+
+  .btn--accent {
+    background-color: var(--color-accent, #f97316);
+    color: #ffffff;
+    box-shadow: 0 10px 24px -12px rgb(249 115 22 / 0.8);
+  }
+
+  .btn--accent:hover {
+    background-color: var(--color-accent-dark, #ea580c);
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+
+  .btn--dark {
+    background-color: var(--color-ink, #0f172a);
+    color: #ffffff;
+  }
+
+  .btn--dark:hover {
+    background-color: #1e293b;
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+
+  .btn--ghost {
+    background-color: var(--color-surface, #ffffff);
+    border-color: var(--color-border, #e2e8f0);
+    color: var(--color-ink, #0f172a);
+  }
+
+  .btn--ghost:hover {
+    border-color: var(--color-primary, #16a34a);
+    color: var(--color-primary-dark, #15803d);
+  }
+
+  .btn--sm {
+    padding: 0.5625rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  .btn--block {
+    width: 100%;
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    pointer-events: none;
+  }
+
+  .btn svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+  }
+
+  /* --------------------------------------------------------------------- */
+  /* Header — sticky glassmorphism shell                                   */
+  /* --------------------------------------------------------------------- */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-block-end: 1px solid var(--color-border, #e2e8f0);
+    transition:
+      transform 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+      box-shadow 0.25s ease;
+  }
+
+  /* Elevated once the page scrolls (toggled by header.js). */
+  .site-header[data-scrolled='true'] {
+    box-shadow: var(--shadow-soft, 0 6px 16px rgb(15 23 42 / 0.06));
+  }
+
+  /* Auto-hide on scroll-down; header.js never hides while an overlay is open. */
+  .site-header[data-hidden='true'] {
+    transform: translateY(-100%);
+  }
+
+  .site-header__inner {
+    width: 100%;
+    max-width: var(--wp--style--global--wide-size, 90rem);
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 4vw, 2.5rem);
+  }
+
+  .site-header__bar {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+    min-height: var(--wp--custom--spacing--header-height, 4.5rem);
+  }
+
+  .site-header__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+    text-decoration: none;
+  }
+
+  .site-header__logo {
+    flex-shrink: 0;
+    margin: 0;
+  }
+
+  .site-header__logo img {
+    width: 2.75rem;
+    height: auto;
+    border-radius: var(--radius-md, 0.625rem);
+  }
+
+  .site-header__identity {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    margin: 0;
+  }
+
+  .site-header__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 1.375rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--color-ink, #0f172a);
+    text-decoration: none;
+  }
+
+  .site-header__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .site-header__tagline {
+    margin: 0;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-muted, #64748b);
+  }
+
+  .site-header__search {
+    flex: 1 1 22rem;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex-shrink: 0;
+  }
+
+  /* Icon-only header controls (search, account, cart, menu). */
+  .header-icon-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background-color: transparent;
+    color: var(--color-ink, #0f172a);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color 0.18s ease,
+      border-color 0.18s ease,
+      color 0.18s ease;
+  }
+
+  .header-icon-btn:hover {
+    background-color: var(--color-surface-alt, #f8fafc);
+    border-color: var(--color-border, #e2e8f0);
+    color: var(--color-primary-dark, #15803d);
+  }
+
+  .header-icon-btn:focus-visible {
+    outline: 2px solid var(--color-primary, #16a34a);
+    outline-offset: 2px;
+  }
+
+  .header-icon-btn svg {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  /* Live cart count — bound to $store.cart.count (Store API). */
+  .cart-count {
+    position: absolute;
+    top: 0.1875rem;
+    inset-inline-end: 0.125rem;
+    min-width: 1.125rem;
+    height: 1.125rem;
+    padding-inline: 0.3125rem;
+    border-radius: 999px;
+    background-color: var(--color-accent, #f97316);
+    color: #ffffff;
+    font-family: var(--font-sans);
+    font-size: 0.625rem;
+    font-weight: 700;
+    line-height: 1.125rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Announcement strip — collapses once the user scrolls. */
+  .supermart-announcement {
+    max-height: 4rem;
+    overflow: hidden;
+    background-color: var(--color-ink, #0f172a);
+    color: #f1f5f9;
+    font-size: 0.8125rem;
+    transition:
+      max-height 0.28s ease,
+      opacity 0.28s ease;
+  }
+
+  .site-header[data-scrolled='true'] .supermart-announcement {
+    max-height: 0;
+    opacity: 0;
+  }
+
+  .supermart-announcement__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.625rem;
+  }
+
+  .supermart-announcement p {
+    margin: 0;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  .supermart-announcement a {
+    color: #ffffff;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* --------------------------------------------------------------------- */
+  /* Navigation                                                            */
+  /* --------------------------------------------------------------------- */
+  .site-header__nav {
+    display: none;
+    border-block-start: 1px solid var(--color-border, #e2e8f0);
+  }
+
+  @media (min-width: 64rem) {
+    .site-header__nav {
+      display: block;
+    }
+  }
+
+  .site-header__menu-toggle {
+    display: inline-flex;
+  }
+
+  @media (min-width: 64rem) {
+    .site-header__menu-toggle {
+      display: none;
+    }
+  }
+
+  /* --------------------------------------------------------------------- */
+  /* Overlay primitives — mobile menu, cart drawer, quick view             */
+  /* --------------------------------------------------------------------- */
+  .overlay__backdrop {
+    position: absolute;
+    inset: 0;
+    background-color: rgb(15 23 42 / 0.55);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+
+  .overlay__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--color-border, #e2e8f0);
+    border-radius: 999px;
+    background-color: var(--color-surface, #ffffff);
+    color: var(--color-ink, #0f172a);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+      background-color 0.18s ease,
+      color 0.18s ease,
+      border-color 0.18s ease;
+  }
+
+  .overlay__close:hover {
+    background-color: var(--color-ink, #0f172a);
+    border-color: var(--color-ink, #0f172a);
+    color: #ffffff;
+  }
+
+  .overlay__close:focus-visible {
+    outline: 2px solid var(--color-primary, #16a34a);
+    outline-offset: 2px;
+  }
+
+  .overlay__close svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  /* --------------------------------------------------------------------- */
+  /* Mobile menu                                                           */
+  /* --------------------------------------------------------------------- */
+  .mobile-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+  }
+
+  .mobile-menu__panel {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    display: flex;
+    flex-direction: column;
+    width: min(22rem, 88vw);
+    background-color: var(--color-surface, #ffffff);
+    box-shadow: 24px 0 60px -24px rgb(15 23 42 / 0.45);
+    overflow-y: auto;
+  }
+
+  .mobile-menu__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-block-end: 1px solid var(--color-border, #e2e8f0);
+  }
+
+  .mobile-menu__body {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .mobile-menu__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-md, 0.625rem);
+    color: var(--color-ink, #0f172a);
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .mobile-menu__link:hover {
+    background-color: var(--color-surface-alt, #f8fafc);
+    color: var(--color-primary-dark, #15803d);
+  }
+
+  .mobile-menu__link:focus-visible {
+    outline: 2px solid var(--color-primary, #16a34a);
+    outline-offset: -2px;
+  }
+
+  .mobile-menu__footer {
+    margin-block-start: auto;
+    padding: 1.25rem;
+    border-block-start: 1px solid var(--color-border, #e2e8f0);
+    background-color: var(--color-surface-alt, #f8fafc);
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  /* --------------------------------------------------------------------- */
+  /* Cart drawer                                                           */
+  /* --------------------------------------------------------------------- */
+  .cart-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+  }
+
+  .cart-drawer__panel {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: flex;
+    flex-direction: column;
+    width: min(28rem, 92vw);
+    background-color: var(--color-surface, #ffffff);
+    box-shadow: -24px 0 60px -20px rgb(15 23 42 / 0.4);
+  }
+
+  .cart-drawer__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    border-block-end: 1px solid var(--color-border, #e2e8f0);
+  }
+
+  .cart-drawer__title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--color-ink, #0f172a);
+  }
+
+  .cart-drawer__title svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--color-primary, #16a34a);
+  }
+
+  .cart-drawer__body {
+    flex: 1 1 auto;
+    padding: 1.25rem 1.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .cart-drawer__footer {
+    padding: 1.25rem 1.5rem;
+    border-block-start: 1px solid var(--color-border, #e2e8f0);
+    background-color: var(--color-surface-alt, #f8fafc);
+    display: grid;
+    gap: 0.875rem;
+  }
+
+  .cart-drawer__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding-block: 3rem;
+    text-align: center;
+    color: var(--color-muted, #64748b);
+  }
+
+  .cart-drawer__empty svg {
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--color-border, #e2e8f0);
+  }
+
+  /* Free-shipping progress */
+  .free-shipping {
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-md, 0.625rem);
+    background-color: var(--color-primary-soft, #dcfce7);
+    color: var(--color-primary-dark, #15803d);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .free-shipping__track {
+    height: 0.5rem;
+    margin-block-start: 0.5rem;
+    border-radius: 999px;
+    background-color: rgb(255 255 255 / 0.85);
+    box-shadow: inset 0 1px 2px rgb(15 23 42 / 0.08);
+    overflow: hidden;
+  }
+
+  .free-shipping__bar {
+    height: 100%;
+    border-radius: 999px;
+    background-image: linear-gradient(
+      90deg,
+      var(--color-primary, #16a34a),
+      var(--color-primary-dark, #15803d)
+    );
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Cart line item */
+  .cart-line {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+    gap: 0.875rem;
+    padding-block: 0.875rem;
+    border-block-end: 1px solid var(--color-border, #e2e8f0);
+  }
+
+  .cart-line:first-child {
+    padding-block-start: 0;
+  }
+
+  .cart-line__media {
+    width: 4.5rem;
+    aspect-ratio: 1;
+    border-radius: var(--radius-md, 0.625rem);
+    background-color: var(--color-surface-alt, #f8fafc);
+    overflow: hidden;
+  }
+
+  .cart-line__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .cart-line__name {
+    display: block;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--color-ink, #0f172a);
+    text-decoration: none;
+  }
+
+  .cart-line__name:hover {
+    color: var(--color-primary-dark, #15803d);
+  }
+
+  .cart-line__price {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--color-ink, #0f172a);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .qty-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    padding: 0.125rem;
+    border: 1px solid var(--color-border, #e2e8f0);
+    border-radius: 999px;
+  }
+
+  .qty-stepper button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 0;
+    border-radius: 999px;
+    background-color: transparent;
+    color: var(--color-ink, #0f172a);
+    cursor: pointer;
+    transition:
+      background-color 0.18s ease,
+      color 0.18s ease;
+  }
+
+  .qty-stepper button:hover:not(:disabled) {
+    background-color: var(--color-primary-soft, #dcfce7);
+    color: var(--color-primary-dark, #15803d);
+  }
+
+  .qty-stepper button:focus-visible {
+    outline: 2px solid var(--color-primary, #16a34a);
+    outline-offset: 1px;
+  }
+
+  .qty-stepper button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .qty-stepper button svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  .qty-stepper__value {
+    min-width: 1.75rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cart-line__remove {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3125rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-muted, #64748b);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .cart-line__remove:hover {
+    color: var(--color-danger, #ef4444);
+  }
+
+  .cart-line__remove:focus-visible {
+    outline: 2px solid var(--color-primary, #16a34a);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm, 0.375rem);
+  }
+
+  .cart-line__remove svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  .cart-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-ink, #0f172a);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cart-note {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--color-muted, #64748b);
+    text-align: center;
+  }
+
+  /* --------------------------------------------------------------------- */
+  /* Quick-view modal                                                      */
+  /* --------------------------------------------------------------------- */
+  .quick-view {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .quick-view__panel {
+    position: relative;
+    width: min(60rem, 100%);
+    max-height: min(90vh, 46rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: var(--radius-xl, 1.5rem);
+    background-color: var(--color-surface, #ffffff);
+    box-shadow: var(--shadow-lift, 0 16px 40px rgb(15 23 42 / 0.1));
+  }
+
+  .quick-view__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .quick-view__grid {
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    }
+  }
+
+  .quick-view__media {
+    background-color: var(--color-surface-alt, #f8fafc);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    min-height: 16rem;
+  }
+
+  .quick-view__media img {
+    width: 100%;
+    height: auto;
+    max-height: 24rem;
+    object-fit: contain;
+    border-radius: var(--radius-lg, 1rem);
+  }
+
+  .quick-view__body {
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  .quick-view__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(1.25rem, 2.4vw, 1.625rem);
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--color-ink, #0f172a);
+  }
+
+  .quick-view__eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-primary-dark, #15803d);
+  }
+
+  .quick-view__desc {
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    color: var(--color-body, #334155);
+  }
+
+  .quick-view__close {
+    position: absolute;
+    top: 0.875rem;
+    inset-inline-end: 0.875rem;
+    z-index: 1;
+  }
+
+  .quick-view__state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 3rem 1.5rem;
+    text-align: center;
+    color: var(--color-muted, #64748b);
+  }
+
+  .quick-view__spinner svg {
+    width: 1.75rem;
+    height: 1.75rem;
+    color: var(--color-primary, #16a34a);
+    animation: supermart-spin 0.9s linear infinite;
+  }
+
+  /* Price presentation */
+  .price-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .price-row__current {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--color-ink, #0f172a);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .price-row__regular {
+    font-size: 0.9375rem;
+    color: var(--color-muted, #64748b);
+    text-decoration: line-through;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .badge-sale {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1875rem 0.5rem;
+    border-radius: 999px;
+    background-color: var(--color-sale, #ef4444);
+    color: #ffffff;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .badge-stock {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3125rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-success, #16a34a);
+  }
+
+  .badge-stock--out {
+    color: var(--color-danger, #ef4444);
+  }
+
+  /* Review stars (Lucide star icons filled via CSS). */
+  .stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    color: var(--color-warning, #f59e0b);
+  }
+
+  .stars svg {
+    width: 1rem;
+    height: 1rem;
+    fill: currentColor;
+    stroke-width: 1;
+  }
+
+  .stars__label {
+    margin-inline-start: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-muted, #64748b);
+  }
+
+  /* --------------------------------------------------------------------- */
+  /* Footer                                                                */
+  /* --------------------------------------------------------------------- */
+  .site-footer {
+    margin-block-start: clamp(3rem, 8vw, 6rem);
+    background-color: var(--color-ink, #0f172a);
+    color: #cbd5e1;
+  }
+
+  .site-footer a {
+    color: #cbd5e1;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 3rem);
+  }
+
+  @media (min-width: 48rem) {
+    .footer-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .footer-grid {
+      grid-template-columns: 1.5fr 0.8fr 0.8fr 1.2fr;
+    }
+  }
+
+  .footer-title {
+    margin: 0 0 1rem;
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #ffffff;
+  }
+
+  .footer-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.625rem;
+  }
+
+  .footer-links a {
+    font-size: 0.9375rem;
+    text-decoration: none;
+    color: #cbd5e1;
+  }
+
+  .footer-links a:hover {
+    color: #ffffff;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .footer-links a:focus-visible {
+    outline: 2px solid var(--color-primary, #16a34a);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm, 0.375rem);
+  }
+
+  .footer-social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .footer-social a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    border-radius: 999px;
+    color: #ffffff;
+    transition:
+      background-color 0.18s ease,
+      border-color 0.18s ease;
+  }
+
+  .footer-social a:hover {
+    background-color: var(--color-primary, #16a34a);
+    border-color: var(--color-primary, #16a34a);
+    color: #ffffff;
+  }
+
+  .footer-social a:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+
+  .footer-social svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .payment-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.75rem;
+    padding-inline: 0.625rem;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: var(--radius-sm, 0.375rem);
+    background-color: rgb(255 255 255 / 0.08);
+    color: #ffffff;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.5rem;
+    border-block-start: 1px solid rgb(255 255 255 / 0.12);
+    font-size: 0.8125rem;
+    color: #94a3b8;
+  }
+
+  .footer-bottom p {
+    margin: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  /* --------------------------------------------------------------------- */
+  /* Section & pattern helpers                                             */
+  /* --------------------------------------------------------------------- */
+  .section {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .section--tight {
+    padding-block: clamp(1.75rem, 4vw, 3rem);
+  }
+
+  .section__head {
+    max-width: 44rem;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: 999px;
+    background-color: var(--color-primary-soft, #dcfce7);
+    color: var(--color-primary-dark, #15803d);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .eyebrow svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  .card {
+    border: 1px solid var(--color-border, #e2e8f0);
+    border-radius: var(--radius-lg, 1rem);
+    background-color: var(--color-surface, #ffffff);
+    box-shadow: var(--shadow-soft, 0 6px 16px rgb(15 23 42 / 0.06));
+  }
+
+  .card--hover {
+    transition:
+      transform 0.22s ease,
+      box-shadow 0.22s ease,
+      border-color 0.22s ease;
+  }
+
+  .card--hover:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lift, 0 16px 40px rgb(15 23 42 / 0.1));
+    border-color: color-mix(in srgb, var(--color-primary, #16a34a) 35%, transparent);
+  }
+
+  .trust-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+  }
+
+  .trust-item__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-md, 0.625rem);
+    background-color: var(--color-primary-soft, #dcfce7);
+    color: var(--color-primary-dark, #15803d);
+    flex-shrink: 0;
+  }
+
+  .trust-item__icon svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .trust-item__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--color-ink, #0f172a);
+  }
+
+  .trust-item__text {
+    margin: 0.125rem 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-muted, #64748b);
+  }
+
+  /* Category tiles */
+  .category-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 1.25rem 1rem;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .category-tile__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 999px;
+    background-color: var(--color-primary-soft, #dcfce7);
+    color: var(--color-primary-dark, #15803d);
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .category-tile:hover .category-tile__icon {
+    background-color: var(--color-primary, #16a34a);
+    color: #ffffff;
+  }
+
+  .category-tile__icon svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .category-tile__label {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--color-ink, #0f172a);
+  }
+
+  .category-tile__count {
+    font-size: 0.75rem;
+    color: var(--color-muted, #64748b);
+  }
+
+  .category-tile:focus-visible {
+    outline: 2px solid var(--color-primary, #16a34a);
+    outline-offset: 2px;
+    border-radius: var(--radius-lg, 1rem);
+  }
+
+  /* Testimonials */
+  .testimonial-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    height: 100%;
+  }
+
+  .testimonial-card__quote {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    color: var(--color-body, #334155);
+  }
+
+  .testimonial-card__author {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin-block-start: auto;
+    padding-block-start: 0.5rem;
+  }
+
+  .testimonial-card__avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    background-color: var(--color-primary, #16a34a);
+    color: #ffffff;
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+
+  .testimonial-card__name {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--color-ink, #0f172a);
+  }
+
+  .testimonial-card__meta {
+    font-size: 0.75rem;
+    color: var(--color-muted, #64748b);
+  }
+
+  /* Newsletter band */
+  .newsletter {
+    border-radius: var(--radius-xl, 1.5rem);
+    padding: clamp(1.75rem, 5vw, 3.5rem);
+    background-image: linear-gradient(
+      120deg,
+      var(--color-primary, #16a34a) 0%,
+      var(--color-primary-dark, #15803d) 55%,
+      #0b3b1f 100%
+    );
+    color: #ffffff;
+  }
+
+  .newsletter h2,
+  .newsletter p {
+    color: inherit;
+  }
+
+  .newsletter__form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+  }
+
+  .newsletter__input {
+    flex: 1 1 16rem;
+    min-width: 0;
+    padding: 0.875rem 1.125rem;
+    border: 1px solid rgb(255 255 255 / 0.45);
+    border-radius: 999px;
+    background-color: #ffffff;
+    color: var(--color-ink, #0f172a);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+  }
+
+  .newsletter__input::placeholder {
+    color: var(--color-muted, #64748b);
+  }
+
+  .newsletter__input:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+
+  .newsletter__hint {
+    margin: 0;
+    font-size: 0.75rem;
+    color: rgb(255 255 255 / 0.8);
+  }
+
+  /* FAQ accordion */
+  .faq-item {
+    border-block-end: 1px solid var(--color-border, #e2e8f0);
+  }
+
+  .faq-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    padding-block: 1.125rem;
+    border: 0;
+    background: transparent;
+    font-family: var(--font-heading);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    text-align: start;
+    color: var(--color-ink, #0f172a);
+    cursor: pointer;
+  }
+
+  .faq-trigger:focus-visible {
+    outline: 2px solid var(--color-primary, #16a34a);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm, 0.375rem);
+  }
+
+  .faq-trigger svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+    color: var(--color-primary, #16a34a);
+    transition: transform 0.2s ease;
+  }
+
+  .faq-trigger[aria-expanded='true'] svg {
+    transform: rotate(45deg);
+  }
+
+  .faq-panel {
+    padding-block-end: 1.125rem;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    color: var(--color-body, #334155);
+  }
+
+  .faq-panel p {
+    margin: 0;
+  }
+
+  /* --------------------------------------------------------------------- */
+  /* WooCommerce loop — featured-products pattern (shortcode output)       */
+  /* --------------------------------------------------------------------- */
+  @keyframes supermart-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes supermart-pulse {
+    50% {
+      opacity: 0.45;
+    }
+  }
+
+  .is-loading {
+    animation: supermart-pulse 1.2s ease-in-out infinite;
+  }
+
+  /* --------------------------------------------------------------------- */
+  /* Motion preferences                                                    */
+  /* --------------------------------------------------------------------- */
+  @media (prefers-reduced-motion: reduce) {
+    .btn,
+    .site-header,
+    .supermart-announcement,
+    .free-shipping__bar,
+    .card--hover,
+    .supermart-products ul.products li.product,
+    .qty-stepper button,
+    .header-icon-btn {
+      transition-duration: 0.01ms !important;
+    }
+
+    .quick-view__spinner svg,
+    .is-loading {
+      animation: none;
+    }
+  }
+}
+
+/* =============================================================================
+   WordPress core + WooCommerce overrides — INTENTIONALLY UNLAYERED
+   -----------------------------------------------------------------------------
+   Core block-library and WooCommerce stylesheets are not wrapped in `@layer`,
+   and unlayered declarations beat every layered one regardless of specificity.
+   Anything that must override `wp-block-navigation`, `wp-block-search`, or the
+   WooCommerce product loop therefore lives here, next to the utilities.
+   ========================================================================== */
+
+.supermart-nav {
+  font-family: var(--font-sans);
+}
+
+.supermart-nav ul.wp-block-navigation__container {
+  gap: 0.25rem;
+}
+
+.supermart-nav .wp-block-navigation-item__content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-body, #334155);
+  text-decoration: none;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.supermart-nav .wp-block-navigation-item__content:hover,
+.supermart-nav .wp-block-navigation-item__content:focus-visible {
+  background-color: var(--color-surface-alt, #f8fafc);
+  color: var(--color-primary-dark, #15803d);
+}
+
+.supermart-nav .wp-block-navigation-item__content:focus-visible {
+  outline: 2px solid var(--color-primary, #16a34a);
+  outline-offset: 2px;
+}
+
+.supermart-nav .current-menu-item > .wp-block-navigation-item__content,
+.supermart-nav .wp-block-navigation-item__content[aria-current='page'] {
+  background-color: var(--color-primary-soft, #dcfce7);
+  color: var(--color-primary-dark, #15803d);
+}
+
+.supermart-nav .wp-block-navigation__submenu-container {
+  padding: 0.5rem;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--radius-lg, 1rem);
+  background-color: var(--color-surface, #ffffff);
+  box-shadow: var(--shadow-lift, 0 16px 40px rgb(15 23 42 / 0.1));
+}
+
+
+/* Header search (core/search block) */
+.site-header__search .wp-block-search__inside-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 999px;
+  background-color: var(--color-surface-alt, #f8fafc);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.site-header__search .wp-block-search__inside-wrapper:focus-within {
+  border-color: var(--color-primary, #16a34a);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary, #16a34a) 16%, transparent);
+}
+
+.site-header__search .wp-block-search__input {
+  min-height: 2.25rem;
+  padding: 0.5rem 0.875rem;
+  border: 0;
+  border-radius: 999px;
+  background-color: transparent;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  color: var(--color-ink, #0f172a);
+}
+
+.site-header__search .wp-block-search__input:focus {
+  outline: none;
+}
+
+.site-header__search .wp-block-search__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.25rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background-color: var(--color-primary, #16a34a);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.site-header__search .wp-block-search__button:hover {
+  background-color: var(--color-primary-dark, #15803d);
+  color: #ffffff;
+}
+
+.site-header__search .wp-block-search__button svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.site-header__search .wp-block-search__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Featured-products pattern wrapper */
+
+.supermart-products ul.products {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .supermart-products ul.products {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .supermart-products ul.products {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.supermart-products ul.products::before,
+.supermart-products ul.products::after {
+  content: none;
+}
+
+.supermart-products ul.products li.product {
+  float: none;
+  width: 100% !important;
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--radius-lg, 1rem);
+  background-color: var(--color-surface, #ffffff);
+  box-shadow: var(--shadow-soft, 0 6px 16px rgb(15 23 42 / 0.06));
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.supermart-products ul.products li.product:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lift, 0 16px 40px rgb(15 23 42 / 0.1));
+}
+
+.supermart-products ul.products li.product img {
+  border-radius: var(--radius-md, 0.625rem);
+  margin-block-end: 0.75rem;
+}
+
+.supermart-products ul.products li.product .woocommerce-loop-product__title {
+  font-family: var(--font-heading);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-ink, #0f172a);
+}
+
+.supermart-products ul.products li.product .price {
+  color: var(--color-primary-dark, #15803d);
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+.supermart-products ul.products li.product .button {
+  margin-block-start: 0.625rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background-color: var(--color-primary, #16a34a);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.supermart-products ul.products li.product .button:hover {
+  background-color: var(--color-primary-dark, #15803d);
+  color: #ffffff;
+}
+
+/* =============================================================================
+   Step 4 — footer overrides and responsive header tweaks
+   ========================================================================== */
+@layer components {
+  /* Site title inside the dark footer must not inherit the muted link colour. */
+  .site-footer .footer-brand,
+  .site-footer .footer-brand a {
+    color: #ffffff;
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+
+  .site-footer .footer-brand a:hover {
+    color: #ffffff;
+    text-decoration: none;
+  }
+
+  .footer-payments {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* Keep long product names from breaking the cart grid. */
+  .cart-line__name,
+  .quick-view__title {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* WordPress flex layout forces `display: flex` on the nav row; hide it below
+   the desktop breakpoint. Unlayered so it outranks the layout stylesheet. */
+@media (max-width: 63.999rem) {
+  .site-header__nav.is-layout-flex {
+    display: none;
+  }
+}
+
+/* =============================================================================
+   Step 5 — WooCommerce Blocks + template styling (UNLAYERED)
+   -----------------------------------------------------------------------------
+   WooCommerce ships its own unlayered stylesheets, so every override that must
+   beat them lives here. The rules stay deliberately close to WooCommerce's own
+   class names (no deep custom wrappers) so a plugin update is unlikely to break
+   the layout — and so the block markup keeps working in the Site Editor.
+   ========================================================================== */
+
+/* --- Template helpers ---------------------------------------------------- */
+.site-main {
+  min-height: 40vh;
+}
+
+/* Skip-link target: focused programmatically via initSkipTarget(). */
+#supermart-main:focus {
+  outline: 2px solid var(--color-primary, #16a34a);
+  outline-offset: 4px;
+}
+
+/* Product summary columns: keep a comfortable gutter, stack on small screens. */
+@media (min-width: 48rem) {
+  .product-summary {
+    align-items: flex-start;
+    flex-wrap: nowrap;
+  }
+}
+
+.product-gallery img {
+  border-radius: var(--radius-lg, 1rem);
+}
+
+/* --- Product collection (archive + related) ------------------------------ */
+.wp-block-woocommerce-product-collection {
+  row-gap: clamp(1rem, 2vw, 1.5rem);
+}
+
+.wp-block-woocommerce-product-collection .wp-block-post,
+.wc-block-grid__products .wc-block-grid__product {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--radius-lg, 1rem);
+  background-color: var(--color-surface, #ffffff);
+  box-shadow: var(--shadow-soft, 0 6px 16px rgb(15 23 42 / 0.06));
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
+  text-align: start;
+}
+
+.wp-block-woocommerce-product-collection .wp-block-post:hover,
+.wc-block-grid__products .wc-block-grid__product:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lift, 0 16px 40px rgb(15 23 42 / 0.1));
+  border-color: color-mix(in srgb, var(--color-primary, #16a34a) 35%, transparent);
+}
+
+/* Image + badges */
+.wp-block-woocommerce-product-image,
+.wc-block-components-product-image {
+  position: relative;
+  margin: 0;
+  border-radius: var(--radius-md, 0.625rem);
+  overflow: hidden;
+  background-color: var(--color-surface-alt, #f8fafc);
+}
+
+.wp-block-woocommerce-product-image img,
+.wc-block-components-product-image img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-md, 0.625rem);
+  margin: 0;
+}
+
+.wc-block-components-product-sale-badge,
+.wp-block-woocommerce-product-sale-badge {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0.5rem;
+  z-index: 1;
+  margin: 0;
+  padding: 0.1875rem 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background-color: var(--color-sale, #ef4444);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Title + price */
+.wp-block-woocommerce-product-collection .wp-block-post-title,
+.wp-block-woocommerce-product-collection .wp-block-post-title a,
+.wc-block-components-product-title,
+.wc-block-components-product-title a {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-ink, #0f172a);
+  text-decoration: none;
+}
+
+.wp-block-woocommerce-product-collection .wp-block-post-title a:hover,
+.wc-block-components-product-title a:hover {
+  color: var(--color-primary-dark, #15803d);
+}
+
+.wp-block-woocommerce-product-price,
+.wc-block-components-product-price {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--color-primary-dark, #15803d);
+  font-variant-numeric: tabular-nums;
+}
+
+.wp-block-woocommerce-product-price del,
+.wc-block-components-product-price del {
+  color: var(--color-muted, #64748b);
+  font-weight: 500;
+  opacity: 1;
+}
+
+.wp-block-woocommerce-product-price ins,
+.wc-block-components-product-price ins {
+  background: transparent;
+  text-decoration: none;
+}
+
+/* Add-to-cart / product buttons */
+.wp-block-woocommerce-product-button {
+  margin-block-start: auto;
+}
+
+.wp-block-woocommerce-product-button .wp-element-button,
+.wc-block-components-product-button__button,
+.wc-block-components-button:not(.is-link) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5625rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background-color: var(--color-primary, #16a34a);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.wp-block-woocommerce-product-button .wp-element-button:hover,
+.wc-block-components-product-button__button:hover,
+.wc-block-components-button:not(.is-link):hover {
+  background-color: var(--color-primary-dark, #15803d);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.wp-block-woocommerce-product-button .wp-element-button:focus-visible,
+.wc-block-components-product-button__button:focus-visible,
+.wc-block-components-button:not(.is-link):focus-visible {
+  outline: 2px solid var(--color-primary, #16a34a);
+  outline-offset: 2px;
+}
+
+.wc-block-components-button.is-link,
+.wc-block-components-product-button__button.added_to_cart {
+  background: none;
+  color: var(--color-primary-dark, #15803d);
+  padding: 0.25rem 0;
+  font-size: 0.8125rem;
+  text-decoration: underline;
+}
+
+/* Star rating */
+.wc-block-components-product-rating__stars,
+.wc-block-components-product-rating-stars__stars {
+  color: var(--color-warning, #f59e0b);
+}
+
+/* --- Archive controls ---------------------------------------------------- */
+.woocommerce-breadcrumb,
+.wc-block-breadcrumbs {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--color-muted, #64748b);
+}
+
+.woocommerce-breadcrumb a,
+.wc-block-breadcrumbs a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.woocommerce-breadcrumb a:hover,
+.wc-block-breadcrumbs a:hover {
+  color: var(--color-primary-dark, #15803d);
+  text-decoration: underline;
+}
+
+.woocommerce-result-count,
+.wc-block-components-product-results-count {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-muted, #64748b);
+}
+
+.woocommerce-ordering select,
+.wc-block-components-sort-select__select,
+.wc-block-product-sort-select__select {
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--radius-md, 0.625rem);
+  background-color: var(--color-surface, #ffffff);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  color: var(--color-ink, #0f172a);
+}
+
+.woocommerce-ordering select:focus-visible,
+.wc-block-components-sort-select__select:focus-visible {
+  outline: 2px solid var(--color-primary, #16a34a);
+  outline-offset: 1px;
+}
+
+/* --- Single product: add-to-cart form ------------------------------------ */
+.wp-block-woocommerce-add-to-cart-form form.cart {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.wp-block-woocommerce-add-to-cart-form .quantity .qty,
+.wc-block-components-quantity-input input {
+  width: 4.5rem;
+  min-height: 2.875rem;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--radius-md, 0.625rem);
+  background-color: var(--color-surface, #ffffff);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.wp-block-woocommerce-add-to-cart-form button.single_add_to_cart_button,
+.wp-block-woocommerce-add-to-cart-form .wp-element-button {
+  flex: 1 1 12rem;
+  min-height: 2.875rem;
+  padding: 0.75rem 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  background-color: var(--color-primary, #16a34a);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+.wp-block-woocommerce-add-to-cart-form button.single_add_to_cart_button:hover {
+  background-color: var(--color-primary-dark, #15803d);
+  color: #ffffff;
+}
+
+.wp-block-woocommerce-add-to-cart-form button:focus-visible {
+  outline: 2px solid var(--color-primary, #16a34a);
+  outline-offset: 2px;
+}
+
+.wp-block-woocommerce-product-meta {
+  margin-block-start: 1rem;
+  font-size: 0.8125rem;
+  color: var(--color-muted, #64748b);
+}
+
+.wp-block-woocommerce-product-meta a {
+  color: var(--color-primary-dark, #15803d);
+  text-decoration: none;
+}
+
+/* Product details tabs */
+.wp-block-woocommerce-product-details__tabs,
+.wc-tabs {
+  margin: 0;
+  padding: 0;
+  border-block-end: 1px solid var(--color-border, #e2e8f0);
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.wp-block-woocommerce-product-details__tabs li a,
+.wc-tabs li a {
+  display: inline-flex;
+  padding: 0.625rem 1rem;
+  border-radius: var(--radius-sm, 0.375rem) var(--radius-sm, 0.375rem) 0 0;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-body, #334155);
+  text-decoration: none;
+}
+
+.wp-block-woocommerce-product-details__tabs li.active a,
+.wc-tabs li.active a {
+  background-color: var(--color-primary-soft, #dcfce7);
+  color: var(--color-primary-dark, #15803d);
+}
+
+/* --- Cart & checkout blocks ---------------------------------------------- */
+.wp-block-woocommerce-cart,
+.wp-block-woocommerce-checkout,
+.wp-block-woocommerce-cart-order-summary-block,
+.wc-block-cart,
+.wc-block-checkout {
+  font-family: var(--font-sans);
+  color: var(--color-body, #334155);
+}
+
+.wc-block-cart-items__header,
+.wc-block-components-totals-item__label,
+.wc-block-components-order-summary-item__description {
+  font-size: 0.875rem;
+}
+
+.wc-block-cart-item__image img,
+.wc-block-components-order-summary-item__image img {
+  border-radius: var(--radius-md, 0.625rem);
+}
+
+.wc-block-components-sidebar,
+.wc-block-cart__submit-container,
+.wp-block-woocommerce-cart-order-summary-block {
+  border-radius: var(--radius-lg, 1rem);
+}
+
+.wc-block-components-totals-footer-item .wc-block-components-totals-item__value {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  color: var(--color-ink, #0f172a);
+}
+
+.wc-block-components-panel,
+.wc-block-checkout__terms {
+  border-radius: var(--radius-md, 0.625rem);
+}
+
+.wc-block-components-text-input input,
+.wc-block-components-select__select,
+.wc-blocks-components-select__select,
+.wc-block-components-textarea {
+  border-radius: var(--radius-md, 0.625rem);
+  font-family: var(--font-sans);
+}
+
+.wc-block-components-text-input input:focus,
+.wc-block-components-select__select:focus {
+  outline: 2px solid var(--color-primary, #16a34a);
+  outline-offset: 1px;
+}
+
+/* Keep the checkout comfortable on wide screens. */
+.wc-block-checkout__main,
+.wc-block-cart__main {
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wp-block-woocommerce-product-collection .wp-block-post,
+  .wc-block-grid__products .wc-block-grid__product,
+  .wc-block-components-button:not(.is-link) {
+    transition-duration: 0.01ms !important;
+  }
+}
