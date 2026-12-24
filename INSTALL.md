@@ -133,6 +133,58 @@ If the drawer works but the cart page is empty, the Cart page is missing the
   After editing source files run `npm install && npm run build` on a machine with
   Node 20+ and re-upload `assets/dist/`.
 
+## Updating the theme after a design change
+
+Every redesign ships the same way — **no copy-pasting of files**.
+
+1. The change is made in the theme's source (this repository), on a branch, and
+   merged to `main`.
+2. The archive is rebuilt with a **new version number**, so the file you
+   download is named differently each time:
+
+   ```bash
+   npm run build
+   npm run package -- --bump minor   # 1.0.0 → 1.1.0 → packages/supermart-premium-1.1.0.zip
+   ```
+
+3. You open the new `packages/supermart-premium-<version>.zip` on GitHub →
+   **Download raw file**.
+4. In wp-admin: **Appearance → Themes → Add New → Upload Theme** → choose the
+   new zip → WordPress offers **“Replace current with uploaded”** → confirm.
+
+That is the whole loop: two minutes, and it works for a colour change or a
+completely new homepage.
+
+### What survives the replace, and what does not
+
+| | |
+|---|---|
+| **Survives** | Everything in the database: Site Editor customisations, products, categories, orders, customers, settings, menus, media. |
+| **Replaced** | Every file inside `wp-content/themes/supermart-premium/` — templates, patterns, CSS, JS, PHP. |
+
+So: customise through the **Site Editor**, not the Theme File Editor. Edits made
+in `Appearance → Theme File Editor` are theme files, and the next zip replaces
+them without warning.
+
+### Rolling back
+
+Older archives stay in the repository's git history: open `packages/` → **History**
+→ pick the previous version → download that zip → *Replace current with uploaded*
+again. Products and settings are untouched either way.
+
+### When a file paste is still the right answer
+
+| Situation | Delivery |
+|---|---|
+| Any visual or structural change | New zip → *Replace current with uploaded* (default) |
+| A one-line tweak, and you have already edited theme files yourself | Exact file + line, so nothing of yours is lost |
+| You want to review before applying | A diff/patch of just the changed files |
+| A change to `theme.json` only | One-file paste, then re-save permalinks — no rebuild needed |
+
+If you have been editing the theme's files directly, say so before the change is
+made: the new zip would overwrite that work, and it is easier to fold your edits
+into the source first.
+
 ## Troubleshooting
 
 | Symptom | Fix |
