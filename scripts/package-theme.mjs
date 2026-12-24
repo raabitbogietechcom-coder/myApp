@@ -35,6 +35,7 @@ const INCLUDE = [
   'screenshot.png',
   'README.md',
   'INSTALL.md',
+  'CUSTOMIZING.md',
   'package.json',
   'package-lock.json',
   'vite.config.js',
