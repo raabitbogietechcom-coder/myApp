@@ -23,3 +23,6 @@ demo/*.html
 
 # Third-party stock lookups (not bundled)
 image-search/
+
+# Packaged theme archives (npm run package)
+build/

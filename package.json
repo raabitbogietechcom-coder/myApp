@@ -15,7 +15,8 @@
     "check:theme": "node scripts/check-theme-contract.mjs",
     "smoke": "node scripts/smoke-test.mjs",
     "check:markup": "node scripts/check-markup.mjs",
-    "verify": "npm run lint:php && npm run check:theme && npm run check:markup && npm run smoke"
+    "verify": "npm run lint:php && npm run check:theme && npm run check:markup && npm run smoke",
+    "package": "node scripts/package-theme.mjs"
   },
   "dependencies": {
     "@alpinejs/focus": "^3.17.6",
