@@ -1,5 +1,5 @@
 /**
- * Builds an installable theme ZIP: build/supermart-premium-<version>.zip
+ * Builds an installable theme ZIP: packages/supermart-premium-<version>.zip
  *
  * The archive holds exactly what WordPress needs at runtime plus the source
  * needed to rebuild assets — never node_modules, .git, the static demo, the
@@ -13,8 +13,12 @@ import { join } from 'node:path';
 
 const SLUG = 'supermart-premium';
 const ROOT = process.cwd();
+/* Staging lives in the gitignored build/ dir; the finished archive is written
+   to packages/ so it can be committed and downloaded straight from the repo
+   (GitHub release uploads need a host this sandbox cannot reach). */
 const BUILD_DIR = join(ROOT, 'build');
 const STAGE = join(BUILD_DIR, SLUG);
+const OUT_DIR = join(ROOT, 'packages');
 
 const version = readFileSync(join(ROOT, 'style.css'), 'utf8').match(/^\s*Version:\s*(.+)$/m)?.[1]?.trim();
 
@@ -79,9 +83,12 @@ if (!existsSync(manifest)) {
   process.exit(1);
 }
 
-const zipName = `${SLUG}-${version}.zip`;
-const zipPath = join(BUILD_DIR, zipName);
+mkdirSync(OUT_DIR, { recursive: true });
 
+const zipName = `${SLUG}-${version}.zip`;
+const zipPath = join(OUT_DIR, zipName);
+
+rmSync(zipPath, { force: true });
 execFileSync('zip', ['-rq', zipPath, SLUG], { cwd: BUILD_DIR });
 
 /* Verify the archive is sane before reporting success. */

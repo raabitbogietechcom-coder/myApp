@@ -3,6 +3,10 @@
 You need **WordPress 6.6+**, **PHP 8.0+** and **WooCommerce 8.3+** (the cart,
 checkout, shop and product templates use WooCommerce Blocks).
 
+The archive is committed at `packages/supermart-premium-1.0.0.zip` in this
+repository (open the file on GitHub → **Download raw file**). Rebuild it any time
+with `npm run package`.
+
 Pick whichever way you already run WordPress.
 
 ---
